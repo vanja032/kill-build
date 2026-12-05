@@ -3,6 +3,7 @@
  * Art: 8-frame loop in /assets/sprites/projectiles/bullet/ (16×16, points right).
  */
 import Phaser from 'phaser';
+import { playBullet } from '../audio/GameAudio';
 import { ASSETS } from '../config/assets';
 
 export const BULLET_ANIM = 'projectile-bullet-fly';
@@ -43,6 +44,7 @@ export class Bullet {
     this.body.setScale(BULLET.display / 16);
     this.body.setDepth(6);
     this.body.play(BULLET_ANIM);
+    playBullet(scene);
     scene.physics.add.existing(this.body);
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
     physicsBody.setAllowGravity(false);

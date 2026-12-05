@@ -109,6 +109,39 @@ export function neonMono(
 }
 
 /**
+ * Game Over backdrop — only a semi-transparent outcome grid (green win / red fail).
+ */
+export function paintOutcomeGrid(
+  scene: Phaser.Scene,
+  kind: 'success' | 'fail',
+  opts?: { gridStep?: number },
+): Phaser.GameObjects.Container {
+  const { width, height } = scene.scale;
+  const step = opts?.gridStep ?? 36;
+  const color = kind === 'success' ? NEON_HEX.lime : NEON_HEX.hot;
+
+  const parts: Phaser.GameObjects.GameObject[] = [];
+  parts.push(scene.add.rectangle(width / 2, height / 2, width, height, NEON_HEX.bg));
+
+  // Soft wash so the grid reads as tinted, not only strokes.
+  parts.push(scene.add.rectangle(width / 2, height / 2, width, height, color, 0.035));
+
+  const g = scene.add.graphics();
+  g.lineStyle(1, color, 0.14);
+  for (let x = 0; x <= width; x += step) {
+    g.lineBetween(x, 0, x, height);
+  }
+  for (let y = 0; y <= height; y += step) {
+    g.lineBetween(0, y, width, y);
+  }
+  parts.push(g);
+
+  const root = scene.add.container(0, 0, parts);
+  root.setScrollFactor(0).setDepth(-10);
+  return root;
+}
+
+/**
  * Draw a subtle bit-grid + neon frame behind a scene.
  * Returns a container so callers can destroy/depth it.
  */

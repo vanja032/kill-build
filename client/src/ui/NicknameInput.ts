@@ -1,8 +1,13 @@
 /**
  * NicknameInput — compact neon DOM menu form (nickname + Start).
+ * On mobile, stays above the soft keyboard without shrinking the game host.
  */
 import { getGameHost } from './domHost';
-import { landscapeSize } from './forceLandscape';
+import {
+  freezeLandscapeLayout,
+  landscapeSize,
+  unfreezeLandscapeLayout,
+} from './forceLandscape';
 
 const MAX_LEN = 16;
 const STORAGE_KEY = 'kill-build-nickname';
@@ -17,6 +22,8 @@ export class NicknameInput {
   private readonly input: HTMLInputElement;
   private readonly hint: HTMLDivElement;
   private readonly startBtn: HTMLButtonElement;
+  private readonly onViewportChange: () => void;
+  private editing = false;
 
   constructor(parent?: HTMLElement, options: NicknameInputOptions = {}) {
     const host = parent ?? getGameHost();
@@ -28,91 +35,37 @@ export class NicknameInput {
     const short = landscapeSize().height < 480;
 
     this.root = document.createElement('div');
-    this.root.style.cssText = [
-      'position:absolute',
-      'left:50%',
-      'bottom:max(8px, env(safe-area-inset-bottom, 0px))',
-      'transform:translateX(-50%)',
-      'z-index:50',
-      'display:flex',
-      'flex-direction:column',
-      'align-items:stretch',
-      `gap:${short ? 6 : 10}px`,
-      'width:min(400px, 92%)',
-      'padding:0 8px 6px',
-      'pointer-events:auto',
-      'box-sizing:border-box',
-    ].join(';');
+    this.root.className = 'kb-nick';
+    if (short) {
+      this.root.classList.add('kb-nick--short');
+    }
 
     const label = document.createElement('label');
     label.textContent = 'NICKNAME';
     label.htmlFor = 'kill-build-nickname';
-    label.style.cssText = [
-      "font-family:'Press Start 2P',monospace",
-      'font-size:9px',
-      'color:#00f0ff',
-      'letter-spacing:0.1em',
-      'text-align:center',
-      'text-shadow:0 0 8px rgba(0,240,255,0.7)',
-    ].join(';');
+    label.className = 'kb-nick-label';
 
     this.input = document.createElement('input');
     this.input.id = 'kill-build-nickname';
+    this.input.className = 'kb-nick-input';
     this.input.type = 'text';
+    this.input.inputMode = 'text';
     this.input.maxLength = MAX_LEN;
     this.input.autocomplete = 'off';
     this.input.spellcheck = false;
     this.input.enterKeyHint = 'go';
     this.input.placeholder = 'YOUR NAME';
     this.input.value = initial.slice(0, MAX_LEN);
-    this.input.style.cssText = [
-      'width:100%',
-      'box-sizing:border-box',
-      `min-height:${short ? 44 : 48}px`,
-      'padding:10px 14px',
-      "font-family:'Share Tech Mono',monospace",
-      'font-size:18px',
-      'color:#e8f7ff',
-      'background:#0a1020',
-      'border:2px solid #00f0ff',
-      'border-radius:0',
-      'outline:none',
-      'text-align:center',
-      'touch-action:manipulation',
-      '-webkit-appearance:none',
-      'box-shadow:0 0 10px rgba(0,240,255,0.3)',
-      'caret-color:#00f0ff',
-    ].join(';');
+    // Stop iOS zoom on focus (needs >= 16px) and keep taps from fighting Phaser.
+    this.input.style.fontSize = '18px';
 
     this.hint = document.createElement('div');
-    this.hint.style.cssText = [
-      'min-height:14px',
-      "font-family:'Share Tech Mono',monospace",
-      'font-size:13px',
-      'color:#ff3366',
-      'text-align:center',
-    ].join(';');
+    this.hint.className = 'kb-nick-hint';
 
     this.startBtn = document.createElement('button');
     this.startBtn.type = 'button';
+    this.startBtn.className = 'kb-btn kb-btn-lime kb-nick-start';
     this.startBtn.textContent = 'START RUN';
-    this.startBtn.style.cssText = [
-      'width:100%',
-      'box-sizing:border-box',
-      `min-height:${short ? 48 : 52}px`,
-      'padding:12px 16px',
-      "font-family:'Press Start 2P',monospace",
-      'font-size:11px',
-      'color:#05060a',
-      'background:#39ff14',
-      'border:2px solid #39ff14',
-      'border-radius:0',
-      'cursor:pointer',
-      'touch-action:manipulation',
-      '-webkit-tap-highlight-color:transparent',
-      'box-shadow:0 0 14px rgba(57,255,20,0.5), 0 3px 0 #1a8a0a',
-      'letter-spacing:0.04em',
-    ].join(';');
 
     this.root.append(label, this.input, this.hint, this.startBtn);
     host.appendChild(this.root);
@@ -150,16 +103,56 @@ export class NicknameInput {
         submit();
       }
     });
-    this.input.addEventListener('focus', () => {
-      this.input.style.borderColor = '#ff2bd6';
-      this.input.style.boxShadow = '0 0 12px rgba(255,43,214,0.45)';
-    });
+    this.input.addEventListener('focus', () => this.setEditing(true));
     this.input.addEventListener('blur', () => {
-      this.input.style.borderColor = '#00f0ff';
-      this.input.style.boxShadow = '0 0 10px rgba(0,240,255,0.3)';
+      // Delay so Start tap still registers before we drop the keyboard layout.
+      window.setTimeout(() => {
+        if (document.activeElement === this.input) {
+          return;
+        }
+        this.setEditing(false);
+      }, 120);
     });
 
-    window.setTimeout(() => this.input.focus({ preventScroll: true }), 0);
+    this.onViewportChange = () => {
+      if (this.editing) {
+        this.syncKeyboardLift();
+      }
+    };
+    window.visualViewport?.addEventListener('resize', this.onViewportChange);
+    window.visualViewport?.addEventListener('scroll', this.onViewportChange);
+
+    // Autofocus only on desktop — mobile keyboard would cover the field immediately.
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    if (!coarse) {
+      window.setTimeout(() => this.input.focus({ preventScroll: true }), 0);
+    }
+  }
+
+  private setEditing(on: boolean): void {
+    this.editing = on;
+    this.root.classList.toggle('kb-nick--editing', on);
+    getGameHost().classList.toggle('kb-nick-open', on);
+    if (on) {
+      freezeLandscapeLayout();
+      this.syncKeyboardLift();
+      // Avoid scrollIntoView — it can shift the rotated host and open a right gap.
+    } else {
+      this.root.style.removeProperty('--kb-lift');
+      unfreezeLandscapeLayout();
+    }
+  }
+
+  /** Small vertical nudge only; host size stays frozen so the right edge cannot slide. */
+  private syncKeyboardLift(): void {
+    const vv = window.visualViewport;
+    if (!vv) {
+      this.root.style.removeProperty('--kb-lift');
+      return;
+    }
+    const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    const lift = covered > 40 ? Math.min(covered * 0.35, landscapeSize().height * 0.22) : 0;
+    this.root.style.setProperty('--kb-lift', `${Math.round(lift)}px`);
   }
 
   get value(): string {
@@ -184,6 +177,9 @@ export class NicknameInput {
   }
 
   destroy(): void {
+    this.setEditing(false);
+    window.visualViewport?.removeEventListener('resize', this.onViewportChange);
+    window.visualViewport?.removeEventListener('scroll', this.onViewportChange);
     this.root.remove();
   }
 }

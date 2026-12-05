@@ -6,6 +6,46 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Backup branch + ship polish batch
+
+- What shipped: Committed booth polish (audio, menu ambient, FS layout, GameOver grid, spawn/collision, ice bump) on `main`; tagged snapshot on `backup/booth-event` for further main development.
+- Notes touched: this log.
+
+## 2026-12-05 — Looping BGM + bullet SFX
+
+- What shipped: `GameAudio` — loop `background_audio.mp3` after first gesture; `bullet.wav` on each Bullet spawn. Paths in `ASSETS.audio`.
+- Notes touched: [[Audio]], [[Asset-Registry]], this log.
+
+## 2026-12-05 — Fix start-of-run approach flicker
+
+- What shipped: Opening wave seeds after controls hint; arena keeps animating under the hint; HP bars sync on POST_UPDATE; camera roundPixels; static arena floors so gfx clear does not flash.
+- Notes touched: [[Combat]], [[Art-Direction]], this log.
+
+## 2026-12-05 — Enemy spawn separation
+
+- What shipped: Opening wave spreads around the arena perimeter; later spawns retry edge points to stay ~110px from live enemies so stacked HP bars are rarer and approaches come from different sides.
+- Notes touched: [[Combat]], this log.
+
+## 2026-12-05 — GameOver Player line + silent save
+
+- What shipped: Replaced PILOT / SAVED AS with lime `Player {nickname}` under the outcome title; auto-save stays silent unless it errors.
+- Notes touched: [[UI-UX]], this log.
+
+## 2026-12-05 — GameOver outcome grid
+
+- What shipped: Game Over backdrop is only a semi-transparent grid — lime on success, red on fail; DOM panel background cleared so the grid shows.
+- Notes touched: [[UI-UX]], this log.
+
+## 2026-12-05 — Menu nickname ambient fire loop
+
+- What shipped: `MenuAmbient` behind Menu DOM — player cube drifts, sweeps aim, fires animated bullets into empty space with muzzle sparks + cyan motes.
+- Notes touched: [[UI-UX]], [[Art-Direction]], this log.
+
+## 2026-12-05 — Fullscreen right-edge gap fix
+
+- What shipped: On fullscreen enter/exit, clear landscape size lock and remasure; landscape FS host fills `100%` inset; portrait FS still CSS-rotates. Soft-keyboard freeze unchanged. Fixes nickname/tap gap when FS is on.
+- Notes touched: [[UI-UX]], [[Controls]], this log.
+
 ## 2026-12-05 — Booth UX + realtime failed pilots
 
 - What shipped: Restructured booth (join steps, stat cards, winners); creative dead pilots; SSE `/api/booth/events` so fails fall instantly from top to bottom.

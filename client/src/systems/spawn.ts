@@ -14,6 +14,9 @@ import { ScopeCreep } from '../entities/ScopeCreep';
 import { TechDebt } from '../entities/TechDebt';
 
 const EDGE = GAME.arenaInset + 48;
+/** Prefer spawn points at least this far from other live enemies (avoids stacked HP bars). */
+const MIN_SPAWN_SEPARATION = 110;
+const SPAWN_CANDIDATE_TRIES = 14;
 
 export type LiveEnemy = { kind: EnemyType; entity: Enemy };
 
@@ -66,11 +69,19 @@ export class SpawnSystem {
   }
 
   seedOpeningWave(): void {
+    const total = SPAWN.seedBugs + SPAWN.seedTechDebt;
+    const phase = Math.random() * Math.PI * 2;
+    let slot = 0;
     for (let i = 0; i < SPAWN.seedBugs; i += 1) {
-      this.spawnBug();
+      const { x, y } = this.perimeterSlot(phase, slot, total);
+      slot += 1;
+      this.spawnBugAt(x, y);
     }
     for (let i = 0; i < SPAWN.seedTechDebt; i += 1) {
-      this.spawnTechDebt();
+      const { x, y } = this.perimeterSlot(phase, slot, total);
+      slot += 1;
+      const entity = new TechDebt(this.scene, x, y);
+      this.live.push({ kind: 'techDebt', entity });
     }
   }
 
@@ -142,9 +153,34 @@ export class SpawnSystem {
     return this.live.map((e) => ({ x: e.entity.x, y: e.entity.y }));
   }
 
-  chaseAll(targetX: number, targetY: number): void {
+  /**
+   * Steer live enemies toward the player.
+   * `skipUntil` pauses chase while an enemy is in a bump-rebound window
+   * so they bounce off the player edge instead of tunneling through.
+   */
+  chaseAll(
+    targetX: number,
+    targetY: number,
+    opts?: { nowMs?: number; skipUntil?: WeakMap<object, number> },
+  ): void {
+    const now = opts?.nowMs ?? 0;
+    const skip = opts?.skipUntil;
     for (const entry of this.live) {
+      if (skip && (skip.get(entry.entity) ?? 0) > now) {
+        // Ice coast after a bump — keep drag, do not re-steer into the player.
+        continue;
+      }
+      const physicsBody = entry.entity.body.body as Phaser.Physics.Arcade.Body | null;
+      if (physicsBody) {
+        physicsBody.setDrag(0, 0);
+      }
       entry.entity.chase(targetX, targetY);
+    }
+  }
+
+  /** Call after physics step so bars sit on the true body position (no approach jitter). */
+  syncAllHealthBars(): void {
+    for (const entry of this.live) {
       entry.entity.syncHealthBar();
     }
   }
@@ -178,24 +214,77 @@ export class SpawnSystem {
     this.live.length = 0;
   }
 
-  private randomEdgePoint(): { x: number; y: number } {
+  /**
+   * Even perimeter slots for the opening wave (plus a little jitter)
+   * so seed enemies approach from different sides.
+   */
+  private perimeterSlot(phase: number, slot: number, total: number): { x: number; y: number } {
+    const n = Math.max(1, total);
+    const jitter = (Math.random() - 0.5) * ((Math.PI * 2) / n) * 0.35;
+    const angle = phase + (slot / n) * Math.PI * 2 + jitter;
+    return this.pointOnPerimeter(angle);
+  }
+
+  /** Map an angle to a point on the arena edge rectangle. */
+  private pointOnPerimeter(angle: number): { x: number; y: number } {
     const b = this.scene.physics.world.bounds;
     const left = b.x + EDGE;
     const top = b.y + EDGE;
     const right = b.right - EDGE;
     const bottom = b.bottom - EDGE;
-    const w = Math.max(1, right - left);
-    const h = Math.max(1, bottom - top);
-    const edge = Math.floor(Math.random() * 4);
-    switch (edge) {
-      case 0:
-        return { x: left + Math.random() * w, y: top };
-      case 1:
-        return { x: left + Math.random() * w, y: bottom };
-      case 2:
-        return { x: left, y: top + Math.random() * h };
-      default:
-        return { x: right, y: top + Math.random() * h };
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+    const hw = Math.max(1, (right - left) / 2);
+    const hh = Math.max(1, (bottom - top) / 2);
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    const scale = 1 / Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+    // Small along-edge / inward jitter so stacked angles still separate a bit.
+    const jx = (Math.random() - 0.5) * 36;
+    const jy = (Math.random() - 0.5) * 36;
+    return {
+      x: Phaser.Math.Clamp(cx + dx * scale + jx, left, right),
+      y: Phaser.Math.Clamp(cy + dy * scale + jy, top, bottom),
+    };
+  }
+
+  private sampleEdgePoint(): { x: number; y: number } {
+    return this.pointOnPerimeter(Math.random() * Math.PI * 2);
+  }
+
+  /** Min squared distance to any live enemy (Infinity if none). */
+  private minDistSqToLive(x: number, y: number): number {
+    let best = Number.POSITIVE_INFINITY;
+    for (const entry of this.live) {
+      const dx = entry.entity.x - x;
+      const dy = entry.entity.y - y;
+      best = Math.min(best, dx * dx + dy * dy);
     }
+    return best;
+  }
+
+  /**
+   * Pick an edge point away from existing enemies so HP bars do not stack
+   * and approaches come from different directions.
+   */
+  private randomEdgePoint(): { x: number; y: number } {
+    if (this.live.length === 0) {
+      return this.sampleEdgePoint();
+    }
+    const want = MIN_SPAWN_SEPARATION * MIN_SPAWN_SEPARATION;
+    let best = this.sampleEdgePoint();
+    let bestScore = this.minDistSqToLive(best.x, best.y);
+    for (let i = 1; i < SPAWN_CANDIDATE_TRIES; i += 1) {
+      const candidate = this.sampleEdgePoint();
+      const score = this.minDistSqToLive(candidate.x, candidate.y);
+      if (score > bestScore) {
+        best = candidate;
+        bestScore = score;
+      }
+      if (bestScore >= want) {
+        break;
+      }
+    }
+    return best;
   }
 }

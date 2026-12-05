@@ -39,13 +39,17 @@ export class Player {
 
     scene.physics.add.existing(this.body);
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
-    physicsBody.setSize(PLAYER.size, PLAYER.size);
-    physicsBody.setOffset(-PLAYER.size / 2, -PLAYER.size / 2);
+    // Slightly tighter than the cube so enemies reach the visible rim before bump.
+    const hit = PLAYER.size * 0.9;
+    physicsBody.setSize(hit, hit);
+    physicsBody.setOffset(-hit / 2, -hit / 2);
     physicsBody.setCollideWorldBounds(true);
     physicsBody.setBounce(0, 0);
     physicsBody.setDrag(0, 0);
     physicsBody.setMaxVelocity(this.moveSpeed, this.moveSpeed);
     physicsBody.setAllowGravity(false);
+    // Enemies collide into the player instead of sliding underneath / through.
+    physicsBody.setImmovable(true);
   }
 
   setVelocity(vx: number, vy: number): void {

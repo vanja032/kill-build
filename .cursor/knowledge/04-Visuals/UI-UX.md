@@ -25,9 +25,9 @@ tags: [visuals, ui]
 
 | Screen | Content |
 |--------|---------|
-| Menu | Title + stats on canvas; **DOM** nickname + large Start stacked at bottom (not behind input) |
+| Menu | Title + stats; **DOM** nickname + Start. Soft keyboard uses `overlays-content` + centered editing form; Phaser/`#game-container` size is frozen while typing (no right-edge gap). Canvas behind chrome: `MenuAmbient` — cyan player cube drifts and fires animated bullets into empty space |
 | Upgrade | Responsive 3 cards (fit short landscape); Junie blurb/title depends on stack; pause world; large tap targets; Lv N/3 |
-| Game Over | Big banner `CONGRATS` / `EXCEPTION` above `DEADLINE SAVED` / `BUILD FAILED`; score; auto-save; Play Again / Menu; time unit uses small `s` |
+| Game Over | Big banner `CONGRATS` / `EXCEPTION` above `DEADLINE SAVED` / `BUILD FAILED`; lime `Player {nickname}` under the title; kills/score/time; silent auto-save (no SAVED AS); Play Again / Menu; time unit uses small `s`. Backdrop is only a semi-transparent grid — **lime** on win, **red** on fail (DOM panel transparent) |
 
 ## Mobile first
 
@@ -35,10 +35,12 @@ tags: [visuals, ui]
 - Arena grid: **cyan-only**, light alpha (~0.28) — no magenta mid-lines
 - Canvas **Scale.NONE** + explicit landscape `resize` (fills host edge-to-edge)
 - Full-page `#game-container` (`100dvh`, `viewport-fit=cover`)
-- **Forced landscape (whole flow):** Menu / Game / Upgrade / GameOver call `ensureLandscape`; portrait CSS-rotate + `vh×vw` size; pointer remap; `orientation.lock` on Start / FS / first tap / each scene
+- **Forced landscape (whole flow):** Menu / Game / Upgrade / GameOver call `ensureLandscape`; portrait CSS-rotate + locked landscape px size; pointer remap; `orientation.lock` on Start / FS / first tap / each scene
+- **Fullscreen layout:** `#game-container` is the FS target. On enter/exit, `invalidateLandscapeLock` + remasure (`onFullscreenLayoutChange`). Landscape FS fills with `inset:0; width/height:100%` (no stale pre-FS box / right strip). Portrait FS still CSS-rotates a centered landscape surface.
+- Soft keyboard: `freezeLandscapeLayout` / ignore visualViewport shrink so rotated host width does not collapse.
 - Invisible half-screen pads: left = move, right = aim; finger-down origin ([[Controls]], [[Decision-Log|D-020]]); controls overlay places each stick graphic in the **center of its half**
 - Scene reuse: Menu/GameOver clear GO refs on SHUTDOWN; Game MENU stops systems with `ended` gate (no update-on-destroyed)
-- **FULLSCREEN** button top-right on Menu and in-run
+- **FULLSCREEN** button top-right on Menu and in-run; FS change remasures host + resets pads
 - Large tap targets for menu Start, upgrade cards, nickname
 - Avoid hover-only affordances
 

@@ -210,6 +210,110 @@
   white-space: pre-line;
 }
 
+/* Soften title chrome while the nickname field is focused (keyboard open). */
+#game-container.kb-nick-open .kb-menu {
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+#game-container .kb-nick {
+  position: absolute;
+  left: 50%;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  width: min(400px, 92%);
+  padding: 0 8px 6px;
+  pointer-events: auto;
+  box-sizing: border-box;
+  transition:
+    top 0.16s ease,
+    bottom 0.16s ease,
+    transform 0.16s ease;
+}
+
+#game-container .kb-nick--short {
+  gap: 6px;
+}
+
+/* Center the form above the soft keyboard / in the safe visible area. */
+#game-container .kb-nick--editing {
+  bottom: auto;
+  top: calc(46% - var(--kb-lift, 0px));
+  transform: translate(-50%, -50%);
+  width: min(420px, 94%);
+  max-height: min(70%, 360px);
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 12px;
+  background: rgba(5, 6, 10, 0.94);
+  border: 2px solid var(--neon-cyan);
+  box-shadow: 0 0 24px rgba(0, 240, 255, 0.25);
+}
+
+#game-container .kb-nick-label {
+  font-family: var(--font-pixel);
+  font-size: 9px;
+  color: var(--neon-cyan);
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+}
+
+#game-container .kb-nick-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-family: var(--font-mono);
+  font-size: 18px;
+  color: var(--neon-ink);
+  background: var(--neon-panel);
+  border: 2px solid var(--neon-cyan);
+  border-radius: 0;
+  outline: none;
+  text-align: center;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+  caret-color: var(--neon-cyan);
+}
+
+#game-container .kb-nick--short .kb-nick-input {
+  min-height: 44px;
+}
+
+#game-container .kb-nick-input:focus {
+  border-color: var(--neon-magenta);
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.45);
+}
+
+#game-container .kb-nick-hint {
+  min-height: 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--neon-hot);
+  text-align: center;
+}
+
+#game-container .kb-nick-start {
+  width: 100%;
+  min-height: 52px;
+  box-shadow:
+    0 0 14px rgba(57, 255, 20, 0.5),
+    0 3px 0 #1a8a0a;
+}
+
+#game-container .kb-nick--short .kb-nick-start {
+  min-height: 48px;
+}
+
+/* Transparent so the Phaser outcome grid (green win / red fail) shows through. */
 #game-container .kb-over {
   z-index: 50;
   pointer-events: auto;
@@ -218,9 +322,17 @@
   align-items: center;
   justify-content: center;
   gap: 16px;
-  background: #000;
+  background: transparent;
   text-align: center;
   padding: 16px;
+}
+
+#game-container .kb-over-player {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: clamp(16px, 2.2vw, 22px);
+  color: var(--neon-lime);
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.75);
 }
 
 /* Above HUD (z 200): solid black mask covers HP/XP/menu/fs. */

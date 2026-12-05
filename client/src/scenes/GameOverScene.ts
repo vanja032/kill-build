@@ -1,9 +1,9 @@
 /**
- * GameOverScene — result panel is HTML above the canvas.
+ * GameOverScene — result panel is HTML above a tinted outcome grid (green/red).
  */
 import Phaser from 'phaser';
 import { submitRun } from '../api/client';
-import { NEON } from '../config/theme';
+import { NEON, paintOutcomeGrid } from '../config/theme';
 import { ensureLandscape } from '../ui/forceLandscape';
 import { getGameHost } from '../ui/domHost';
 import { readStoredNickname } from '../ui/NicknameInput';
@@ -13,6 +13,7 @@ export class GameOverScene extends Phaser.Scene {
   private result: RunResult | undefined;
   private panel: HTMLElement | undefined;
   private statusText: HTMLElement | undefined;
+  private backdrop: Phaser.GameObjects.Container | undefined;
   private submitting = false;
   private submitted = false;
   private nickname = '';
@@ -38,12 +39,17 @@ export class GameOverScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(NEON.bg);
 
     this.nickname = this.resolveNickname();
+    this.paintBackdrop();
     this.buildUi();
 
+    this.scale.on('resize', this.onResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', this.onResize, this);
       this.panel?.remove();
       this.panel = undefined;
       this.statusText = undefined;
+      this.backdrop?.destroy(true);
+      this.backdrop = undefined;
     });
 
     if (this.nickname.length >= 1) {
@@ -53,23 +59,44 @@ export class GameOverScene extends Phaser.Scene {
     }
   }
 
+  private onResize(gameSize: Phaser.Structs.Size): void {
+    if (gameSize.width < 2 || gameSize.height < 2) {
+      return;
+    }
+    this.cameras.main.setSize(gameSize.width, gameSize.height);
+    this.paintBackdrop();
+  }
+
+  private paintBackdrop(): void {
+    this.backdrop?.destroy(true);
+    const saved = this.result?.saved === true;
+    this.backdrop = paintOutcomeGrid(this, saved ? 'success' : 'fail');
+  }
+
   private buildUi(): void {
     const saved = this.result?.saved === true;
     const title = saved ? 'DEADLINE SAVED' : 'BUILD FAILED';
     const kills = this.result?.kills ?? 0;
     const score = Math.floor(this.result?.score ?? 0);
     const timeLeft = Math.max(0, Math.floor(this.result?.timeLeft ?? 0));
-    const pilot = this.nickname.length > 0 ? this.nickname : 'NO NAME';
+    const playerName = this.nickname.length > 0 ? this.nickname : 'NO NAME';
 
     const banner = saved ? 'CONGRATS' : 'EXCEPTION';
     const accent = saved ? NEON.lime : NEON.hot;
+    const safeName = playerName
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
     const root = document.createElement('div');
-    root.className = 'kb-over';
+    root.className = `kb-over ${saved ? 'kb-over--win' : 'kb-over--fail'}`;
     root.innerHTML = `
       <p class="kb-over-banner" style="color:${accent};text-shadow:0 0 16px ${accent}">${banner}</p>
       <h2 style="color:${accent};text-shadow:0 0 12px ${accent}">${title}</h2>
+      <p class="kb-over-player">Player ${safeName}</p>
       <p class="stats"></p>
-      <p class="status" data-status></p>
+      <p class="status" data-status hidden></p>
       <div class="actions">
         <button type="button" class="kb-btn kb-btn-lime" data-again>PLAY AGAIN</button>
         <button type="button" class="kb-btn" data-menu>MENU</button>
@@ -77,13 +104,7 @@ export class GameOverScene extends Phaser.Scene {
     `;
     const stats = root.querySelector('.stats');
     if (stats) {
-      const safePilot = pilot
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
       stats.innerHTML =
-        `PILOT  ${safePilot}<br>` +
         `<span class="kb-stat-kills">KILLS  ${kills}</span>    ` +
         `<span class="kb-stat-score">SCORE  ${score}</span>    ` +
         `<span class="kb-stat-time">TIME  ${timeLeft}<span class="kb-time-unit">s</span></span>`;
@@ -127,7 +148,6 @@ export class GameOverScene extends Phaser.Scene {
     }
 
     this.submitting = true;
-    this.setStatus('SAVING…', NEON.muted);
 
     try {
       await submitRun({
@@ -138,7 +158,7 @@ export class GameOverScene extends Phaser.Scene {
         saved: this.result.saved === true,
       });
       this.submitted = true;
-      this.setStatus(`SAVED AS ${nickname}`, NEON.lime);
+      // Silent success — no "SAVED AS" line.
     } catch (err) {
       this.submitting = false;
       const message = err instanceof Error ? err.message : 'Save failed';
@@ -150,6 +170,7 @@ export class GameOverScene extends Phaser.Scene {
     if (!this.statusText) {
       return;
     }
+    this.statusText.hidden = false;
     this.statusText.textContent = text;
     this.statusText.style.color = color;
   }

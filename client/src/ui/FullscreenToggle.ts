@@ -4,7 +4,7 @@
  */
 import type Phaser from 'phaser';
 import { getGameHost } from './domHost';
-import { requestLandscapeLock } from './forceLandscape';
+import { onFullscreenLayoutChange, requestLandscapeLock } from './forceLandscape';
 
 /** Enter fullscreen — corners expand outward. */
 const ICON_ENTER = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>`;
@@ -26,6 +26,8 @@ export class FullscreenToggle {
 
     this.onChange = () => {
       this.syncIcon();
+      // Remasure host so FS does not keep a too-small box (right-edge gap).
+      onFullscreenLayoutChange(this.game);
       // Fullscreen resize often drops pointerups — notify scenes to clear pads.
       this.game.events.emit('kb-fullscreen-change', this.isFullscreen());
     };

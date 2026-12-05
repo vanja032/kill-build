@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content"
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -61,6 +61,36 @@
       }
 
       /*
+        Landscape fullscreen: fill the screen box (JS also pins).
+        Portrait + .force-landscape: more specific rule below keeps rotate + inline px size.
+      */
+      #game-container:fullscreen:not(.force-landscape),
+      #game-container:-webkit-full-screen:not(.force-landscape) {
+        inset: 0;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        max-height: none;
+        transform: none;
+      }
+
+      #game-container.force-landscape:fullscreen,
+      #game-container.force-landscape:-webkit-full-screen {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        right: auto;
+        bottom: auto;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+        /* width/height come from inline styles in forceLandscape.ts */
+      }
+
+      /*
         Always-horizontal play surface (Menu → Game → Upgrade → GameOver).
         Portrait: layout vh×vw then rotate 90° so every screen is landscape.
         Media query = first paint before JS; .force-landscape = JS toggle.
@@ -81,6 +111,7 @@
         inset: auto;
         top: 50%;
         left: 50%;
+        /* Pixel size is pinned by forceLandscape.ts — avoid 100dvh keyboard shrink/gap. */
         width: 100dvh;
         height: 100dvw;
         transform: translate(-50%, -50%) rotate(90deg);

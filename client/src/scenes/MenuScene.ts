@@ -1,27 +1,44 @@
 /**
  * MenuScene — neon bit title + stats; nickname + Start as DOM form.
- * Layout adapts to short landscape phones (edge-to-edge Scale.RESIZE).
+ * Canvas behind chrome: ambient player firing into empty space.
  */
 import Phaser from 'phaser';
 import { fetchStats } from '../api/client';
+import { preloadGameAudio, startBgm } from '../audio/GameAudio';
 import { NEON, paintNeonBackdrop } from '../config/theme';
+import { BULLET, BULLET_ANIM, bulletFrameKey } from '../entities/Bullet';
 import { getGameHost } from '../ui/domHost';
 import { FullscreenToggle } from '../ui/FullscreenToggle';
 import { ensureLandscape, requestLandscapeLock } from '../ui/forceLandscape';
 import { NicknameInput } from '../ui/NicknameInput';
+import { MenuAmbient } from '../visuals/MenuAmbient';
 
 export class MenuScene extends Phaser.Scene {
   private nickname: NicknameInput | undefined;
   private fullscreen: FullscreenToggle | undefined;
   private backdrop: Phaser.GameObjects.Container | undefined;
+  private ambient: MenuAmbient | undefined;
   private chrome: HTMLElement | undefined;
+  private bulletsReady = false;
 
   constructor() {
     super('Menu');
   }
 
+  preload(): void {
+    BULLET.frames.forEach((path, index) => {
+      const key = bulletFrameKey(index + 1);
+      if (!this.textures.exists(key)) {
+        this.load.image(key, path);
+      }
+    });
+    preloadGameAudio(this);
+  }
+
   create(): void {
     ensureLandscape(this.game);
+    this.ensureBulletAnim();
+    startBgm(this);
 
     this.scene.stop('GameOver');
     this.scene.stop('Game');
@@ -31,6 +48,9 @@ export class MenuScene extends Phaser.Scene {
     // Scene instances are reused — clear stale GO refs from the last visit.
     this.resetDisplayRefs();
     this.layout();
+
+    this.ambient = new MenuAmbient(this);
+    this.ambient.layout(this.scale.width, this.scale.height);
 
     this.fullscreen = new FullscreenToggle(this.game);
 
@@ -49,8 +69,32 @@ export class MenuScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.onResize, this);
       this.teardownDom();
+      this.ambient?.destroy();
+      this.ambient = undefined;
       this.resetDisplayRefs();
     });
+  }
+
+  update(time: number, delta: number): void {
+    this.ambient?.update(time, delta);
+  }
+
+  private ensureBulletAnim(): void {
+    for (let i = 1; i <= BULLET.frameCount; i += 1) {
+      const key = bulletFrameKey(i);
+      if (this.textures.exists(key)) {
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        this.bulletsReady = true;
+      }
+    }
+    if (this.bulletsReady && !this.anims.exists(BULLET_ANIM)) {
+      this.anims.create({
+        key: BULLET_ANIM,
+        frames: BULLET.frames.map((_, index) => ({ key: bulletFrameKey(index + 1) })),
+        frameRate: BULLET.frameRate,
+        repeat: -1,
+      });
+    }
   }
 
   private onResize(gameSize: Phaser.Structs.Size): void {
@@ -59,6 +103,7 @@ export class MenuScene extends Phaser.Scene {
     }
     this.cameras.main.setSize(gameSize.width, gameSize.height);
     this.layout();
+    this.ambient?.layout(gameSize.width, gameSize.height);
   }
 
   private layout(): void {

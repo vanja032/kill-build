@@ -21,7 +21,7 @@ tags: [design, controls]
 
 ## Fullscreen
 
-Player UI has a **FULLSCREEN** control (top-right). Uses Phaser `scale.startFullscreen` / Fullscreen API from a tap gesture. Enter/exit + resize **reset half-pads** so a lost `pointerup` cannot leave the left move pad stuck.
+Player UI has a **FULLSCREEN** control (top-right). Uses Phaser `scale.startFullscreen` / Fullscreen API from a tap gesture. Enter/exit remasures `#game-container` (`forceLandscape.onFullscreenLayoutChange`) and **reset half-pads** so a lost `pointerup` cannot leave the left move pad stuck.
 
 ## Related
 

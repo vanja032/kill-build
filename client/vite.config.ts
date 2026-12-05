@@ -29,12 +29,13 @@ export default defineConfig({
       },
     },
     watch: {
-      // Windows EBUSY on locked placeholders / static brand SVGs under public/assets.
+      // Windows EBUSY on locked placeholders / static assets under public/.
       ignored: [
         '**/.gitkeep',
         '**/SOURCES.txt',
         '**/public/assets/upgrades/**',
         '**/public/assets/brand/**',
+        '**/public/assets/audio/**',
       ],
     },
   },

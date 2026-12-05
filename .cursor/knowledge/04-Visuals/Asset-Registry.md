@@ -16,7 +16,7 @@ client/public/assets/
 ├── arena/             arena.png, floor.png, wall.png, server-rack.png, terminal.png
 ├── upgrades/          idea.png, clion.png, junie.png
 ├── backgrounds/       menu.png, victory.png, defeat.png
-├── audio/
+├── audio/             background_audio.mp3, bullet.wav
 ├── fonts/
 └── ui/
 ```
@@ -42,8 +42,10 @@ client/public/assets/
 | enemy-hp-bar | UI | Bug / TechDebt | MVP | `ui/EnemyHealthBar` |
 | booth-qr | UI | `/booth` host page | MVP PNG from `/api/booth` | `booth.html` |
 | nickname-field | UI | Menu | MVP DOM input | `ui/NicknameInput` |
+| audio-bgm | music | Menu / Game (loop) | live | `/assets/audio/background_audio.mp3` |
+| audio-bullet | sfx | Bullet spawn | live | `/assets/audio/bullet.wav` |
 
-Empty folders (`audio/`, `fonts/`, `ui/`) are reserved. Register a file here when it is added.
+Empty folders (`fonts/`, `ui/`) are reserved. Register a file here when it is added.
 
 ## Related
 

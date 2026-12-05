@@ -1,6 +1,7 @@
 /**
  * Client boot — force landscape host class, fonts, then Phaser (whole flow horizontal).
  */
+import { installAudioUnlock } from './audio/GameAudio';
 import { createGame } from './game/createGame';
 import './ui/overlay.css';
 import { applyHostLandscapeClass, installForceLandscape } from './ui/forceLandscape';
@@ -24,6 +25,7 @@ async function boot(): Promise<void> {
 
   const game = createGame('game-container');
   installForceLandscape(game);
+  installAudioUnlock(game);
 }
 
 void boot();

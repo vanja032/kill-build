@@ -30,6 +30,7 @@ client/
     ├── systems/         # input, spawning, combat, deadline
     ├── upgrades/        # catalog, apply, idea, clion, junie
     ├── config/          # constants, theme, display, asset paths
+    ├── audio/           # GameAudio — looping BGM + bullet SFX
     └── ui/              # HUD, HalfScreenPad, ControlsHint, forceLandscape, NicknameInput, FullscreenToggle
 ```
 

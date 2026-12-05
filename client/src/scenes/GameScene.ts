@@ -3,9 +3,10 @@
  */
 import Phaser from 'phaser';
 import type { UpgradeId } from '@kill-build/shared';
-import { GAME, UPGRADES } from '../config/constants';
+import { GAME, PLAYER, UPGRADES } from '../config/constants';
 import { NEON, NEON_HEX } from '../config/theme';
 import { AirAgent } from '../entities/AirAgent';
+import { preloadGameAudio, startBgm } from '../audio/GameAudio';
 import { Bullet, BULLET, BULLET_ANIM, bulletFrameKey } from '../entities/Bullet';
 import type { Enemy } from '../entities/Enemy';
 import { JunieDrone } from '../entities/JunieDrone';
@@ -69,9 +70,12 @@ export class GameScene extends Phaser.Scene {
   private drone: JunieDrone | null = null;
   private agents: AirAgent[] = [];
   private contactCd = new ContactCooldown();
+  /** While now < value, enemy keeps rebound velocity and does not re-chase into the player. */
+  private enemyReboundUntil = new WeakMap<object, number>();
   private ended = false;
   private upgrading = false;
   private awaitingControlsHint = true;
+  private openingSeeded = false;
   private wiredEnemies = new WeakSet<object>();
   private droneHitAt = new WeakMap<object, number>();
   private poison = new WeakMap<object, PoisonState>();
@@ -98,6 +102,7 @@ export class GameScene extends Phaser.Scene {
     BULLET.frames.forEach((path, index) => {
       this.load.image(bulletFrameKey(index + 1), path);
     });
+    preloadGameAudio(this);
   }
 
   create(): void {
@@ -113,6 +118,7 @@ export class GameScene extends Phaser.Scene {
       });
     }
     ensureLandscape(this.game);
+    startBgm(this);
     this.scene.stop('Menu');
     this.scene.stop('GameOver');
     this.scene.stop('Upgrade');
@@ -120,6 +126,7 @@ export class GameScene extends Phaser.Scene {
     this.ended = false;
     this.upgrading = false;
     this.awaitingControlsHint = true;
+    this.openingSeeded = false;
     this.systemsShutdown = false;
     this.drone = null;
     this.agents = [];
@@ -139,7 +146,8 @@ export class GameScene extends Phaser.Scene {
     this.player = new Player(this, this.worldW / 2, this.worldH / 2);
     this.cameras.main.setBounds(0, 0, this.worldW, this.worldH);
     this.cameras.main.startFollow(this.player.body, true, 1, 1);
-    this.cameras.main.setRoundPixels(false);
+    // Integer scroll reduces neon-grid shimmer when enemies first enter view.
+    this.cameras.main.setRoundPixels(true);
 
     this.inputSystem = new InputSystem(this);
     this.inputSystem.setPadsEnabled(false);
@@ -149,8 +157,8 @@ export class GameScene extends Phaser.Scene {
     this.hud = new Hud(this);
     this.fullscreen = new FullscreenToggle(this.game, this.hud.fsSlot);
 
-    this.spawn.seedOpeningWave();
-    this.wireNewEnemies();
+    // Opening wave seeds after the controls hint so frozen enemies do not
+    // all lurch into motion in one frame when gameplay unpauses.
     this.hud.update(this.hudModel());
 
     this.menuBtn = document.createElement('button');
@@ -171,29 +179,50 @@ export class GameScene extends Phaser.Scene {
       this.awaitingControlsHint = false;
       this.controlsHint = undefined;
       this.inputSystem.setPadsEnabled(true);
+      this.seedOpeningIfNeeded();
     });
 
     this.scale.on('resize', this.onResize, this);
     this.events.on('resume', this.onSceneResume, this);
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.onPostUpdate, this);
     this.game.events.on('kb-fullscreen-change', this.onFullscreenChange, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.onResize, this);
       this.events.off('resume', this.onSceneResume, this);
+      this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.onPostUpdate, this);
       this.game.events.off('kb-fullscreen-change', this.onFullscreenChange, this);
       this.shutdownSystems();
     });
   }
 
+  private seedOpeningIfNeeded(): void {
+    if (this.openingSeeded || this.ended || !this.spawn) {
+      return;
+    }
+    this.openingSeeded = true;
+    this.spawn.seedOpeningWave();
+    this.wireNewEnemies();
+  }
+
+  private onPostUpdate = (): void => {
+    if (this.ended || this.systemsShutdown || !this.spawn) {
+      return;
+    }
+    this.spawn.syncAllHealthBars();
+  };
+
   private onFullscreenChange = (): void => {
     // Defer past browser fullscreen layout so pad hit areas match the new size.
-    window.setTimeout(() => {
+    const relayout = () => {
       if (this.ended || !this.inputSystem) {
         return;
       }
       ensureLandscape(this.game);
       this.inputSystem.layout();
       this.inputSystem.resetPointers();
-    }, 50);
+    };
+    window.setTimeout(relayout, 50);
+    window.setTimeout(relayout, 250);
   };
 
   private goToMenu(): void {
@@ -261,7 +290,12 @@ export class GameScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     this.damageFlash?.update(delta);
-    if (this.ended || this.upgrading || this.awaitingControlsHint) {
+    if (this.ended) {
+      return;
+    }
+    // Keep the arena animating under the controls hint so unpause does not hitch.
+    if (this.awaitingControlsHint || this.upgrading) {
+      this.arena?.update(delta);
       return;
     }
 
@@ -283,7 +317,10 @@ export class GameScene extends Phaser.Scene {
     this.spawn.tickAll(delta, this.player.x, this.player.y);
     this.handleFuses();
     this.wireNewEnemies();
-    this.spawn.chaseAll(this.player.x, this.player.y);
+    this.spawn.chaseAll(this.player.x, this.player.y, {
+      nowMs: this.time.now,
+      skipUntil: this.enemyReboundUntil,
+    });
 
     this.tickPowers(delta);
 
@@ -563,10 +600,72 @@ export class GameScene extends Phaser.Scene {
         continue;
       }
       this.wiredEnemies.add(entry.entity);
-      this.physics.add.overlap(this.player.body, entry.entity.body, () => {
-        this.onEnemyContact(entry.entity);
-      });
+      this.wireEnemyPlayerCollision(entry.entity);
     }
+  }
+
+  /** Solid edge bump + contact damage; enemies draw above the player cube. */
+  private wireEnemyPlayerCollision(enemy: Enemy): void {
+    enemy.body.setDepth(5);
+    const enemyBody = enemy.body.body as Phaser.Physics.Arcade.Body | null;
+    if (enemyBody) {
+      // No arcade bounce — ice-shove only once visuals meet at the rim.
+      enemyBody.setBounce(0, 0);
+      enemyBody.setImmovable(false);
+      const w = Math.max(8, enemy.body.displayWidth * 0.88);
+      const h = Math.max(8, enemy.body.displayHeight * 0.88);
+      enemyBody.setSize(w, h, true);
+    }
+    this.physics.add.collider(this.player.body, enemy.body, () => {
+      this.onEnemyBump(enemy);
+    });
+  }
+
+  /**
+   * Contact damage + ice rebound on every collider hit.
+   * Arcade already separates bodies before this runs — do not require overlap
+   * (that was skipping the shove, especially on top/bottom).
+   */
+  private onEnemyBump(enemy: Enemy): void {
+    if (this.ended || this.upgrading || !enemy.body.active) {
+      return;
+    }
+
+    this.onEnemyContact(enemy);
+
+    const now = this.time.now;
+    if ((this.enemyReboundUntil.get(enemy) ?? 0) > now) {
+      enemy.syncHealthBar();
+      return;
+    }
+
+    const physicsBody = enemy.body.body as Phaser.Physics.Arcade.Body | null;
+    const pw = PLAYER.size * 0.5;
+    const ph = PLAYER.size * 0.5;
+    const ew = enemy.body.displayWidth * 0.5;
+    const eh = enemy.body.displayHeight * 0.5;
+    const dx = enemy.x - this.player.x;
+    const dy = enemy.y - this.player.y;
+
+    // Face of impact = dominant normalized axis (works after arcade separation).
+    let nx = 0;
+    let ny = 0;
+    if (Math.abs(dx) / (pw + ew) > Math.abs(dy) / (ph + eh)) {
+      nx = dx < 0 ? -1 : 1;
+      enemy.body.setPosition(this.player.x + nx * (pw + ew), enemy.y);
+    } else {
+      ny = dy < 0 ? -1 : 1;
+      enemy.body.setPosition(enemy.x, this.player.y + ny * (ph + eh));
+    }
+
+    if (physicsBody) {
+      physicsBody.reset(enemy.body.x, enemy.body.y);
+      const slide = Math.max(180, enemy.speed * 0.95);
+      physicsBody.setVelocity(nx * slide, ny * slide);
+      physicsBody.setDrag(70, 70);
+    }
+    this.enemyReboundUntil.set(enemy, now + 220);
+    enemy.syncHealthBar();
   }
 
   private applyDroneContact(now: number): void {
@@ -674,9 +773,7 @@ export class GameScene extends Phaser.Scene {
       for (let i = 0; i < splits; i += 1) {
         const bug = this.spawn.spawnBugAt(x + (i - 0.5) * 18, y + (i - 0.5) * 12);
         this.wiredEnemies.add(bug);
-        this.physics.add.overlap(this.player.body, bug.body, () => {
-          this.onEnemyContact(bug);
-        });
+        this.wireEnemyPlayerCollision(bug);
       }
     }
 

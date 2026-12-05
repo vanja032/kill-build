@@ -4,8 +4,18 @@ tags: [visuals, audio]
 
 # Audio
 
-**MVP:** none required.
+Live booth audio under `client/public/assets/audio/`:
 
-**Stretch:** SFX + optional music; particles paired with hit/kill feedback.
+| ID | File | Behavior |
+|----|------|----------|
+| `audio-bgm` | `background_audio.mp3` | Looping BGM (`GameAudio.startBgm`), volume ~0.38 |
+| `audio-bullet` | `bullet.wav` | One-shot on each `Bullet` spawn, volume ~0.08 + light detune |
 
-When adding audio, register files in [[Asset-Registry]] and note mute/default volume for a noisy booth floor.
+Wired via `client/src/audio/GameAudio.ts`. Preload on Menu/Game. First pointer/key unlocks WebAudio (autoplay policy), then BGM starts and keeps looping across scenes.
+
+Booth floor is loud — keep defaults moderate; add a mute control later if needed.
+
+## Related
+
+- [[Asset-Registry]]
+- [[Art-Direction]]

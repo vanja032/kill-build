@@ -50,6 +50,9 @@ interface PulseRing {
 }
 
 export class ArenaBackdrop {
+  /** Static void — not cleared each frame (avoids flash when gfx redraws). */
+  private readonly floor: Phaser.GameObjects.Rectangle;
+  private readonly playFloor: Phaser.GameObjects.Rectangle;
   private readonly gfx: Phaser.GameObjects.Graphics;
   private readonly border: Phaser.GameObjects.Rectangle;
   private readonly inner: Phaser.GameObjects.Rectangle;
@@ -68,6 +71,14 @@ export class ArenaBackdrop {
   private inset = GAME.arenaInset;
 
   constructor(scene: Phaser.Scene) {
+    this.floor = scene.add
+      .rectangle(0, 0, 10, 10, NEON_HEX.bg, 1)
+      .setDepth(-5)
+      .setScrollFactor(1);
+    this.playFloor = scene.add
+      .rectangle(0, 0, 10, 10, NEON_HEX.arena, 0.45)
+      .setDepth(-4)
+      .setScrollFactor(1);
     this.gfx = scene.add.graphics().setDepth(-3).setScrollFactor(1);
     this.border = scene.add
       .rectangle(0, 0, 10, 10, NEON_HEX.arena, 0.35)
@@ -86,6 +97,10 @@ export class ArenaBackdrop {
     const playW = Math.max(1, worldW - inset * 2);
     const playH = Math.max(1, worldH - inset * 2);
 
+    this.floor.setPosition(worldW / 2, worldH / 2);
+    this.floor.setSize(worldW, worldH);
+    this.playFloor.setPosition(worldW / 2, worldH / 2);
+    this.playFloor.setSize(playW, playH);
     this.border.setPosition(worldW / 2, worldH / 2);
     this.border.setSize(playW, playH);
     this.inner.setPosition(worldW / 2, worldH / 2);
@@ -248,6 +263,8 @@ export class ArenaBackdrop {
   }
 
   destroy(): void {
+    this.floor.destroy();
+    this.playFloor.destroy();
     this.gfx.destroy();
     this.border.destroy();
     this.inner.destroy();
@@ -259,11 +276,6 @@ export class ArenaBackdrop {
     const w = this.worldW;
     const h = this.worldH;
     g.clear();
-
-    g.fillStyle(NEON_HEX.bg, 1);
-    g.fillRect(0, 0, w, h);
-    g.fillStyle(NEON_HEX.arena, 0.45);
-    g.fillRect(inset, inset, w - inset * 2, h - inset * 2);
 
     for (const orb of this.orbs) {
       const a = 0.035 + Math.sin(orb.phase) * 0.015;

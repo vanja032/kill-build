@@ -21,7 +21,9 @@ MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with
 - Shared tokens: `client/src/config/theme.ts` (`NEON`, `paintNeonBackdrop`, `neonPixel` / `neonMono`)
 - Hard edges (no soft radius on DOM chrome), grid floors, corner ticks, glow shadows
 
-In-run arena: animated neon void (`visuals/ArenaBackdrop`) — scrolling circuit grid, soft blooms, data motes, code-rain streaks, circuit hubs, ambient pulse rings, dual scan sweeps, pulsing corner ticks. Kept light for mobile.
+Menu nickname screen: `visuals/MenuAmbient` — dim cyan player cube + muzzle sparks firing the real bullet sprite loop into empty space (soft motes), behind DOM chrome.
+
+In-run arena: animated neon void (`visuals/ArenaBackdrop`) — static floor rects + redrawn FX layer (scrolling circuit grid, soft blooms, data motes, code-rain streaks, circuit hubs, ambient pulse rings, dual scan sweeps, pulsing corner ticks). Kept light for mobile; camera `roundPixels` + post-physics HP bar sync to avoid start-of-run shimmer.
 
 Kill FX (`visuals/KillFx`): short neon shard burst + expanding ring on every enemy death (contact/hurt and bullet paths), tinted by enemy kind.
 

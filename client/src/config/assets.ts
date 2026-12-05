@@ -59,6 +59,10 @@ export const ASSETS = {
     victory: '/assets/backgrounds/victory.png',
     defeat: '/assets/backgrounds/defeat.png',
   },
+  audio: {
+    background: '/assets/audio/background_audio.mp3',
+    bullet: '/assets/audio/bullet.wav',
+  },
   dirs: {
     audio: '/assets/audio/',
     fonts: '/assets/fonts/',
