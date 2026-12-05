@@ -4,7 +4,7 @@ tags: [dev, readiness]
 
 # Before Development
 
-The repo today is knowledge, rules, and skills. There is no `package.json`, `client/`, or `server/`. Feature work starts after the skeleton in [[Task-Board|MVP-0]].
+MVP-0 is **done**: npm workspaces with `shared/`, `client/`, `server/`. Feature work continues from [[Task-Board|MVP-1]].
 
 New teammates: follow [[Team-Setup]] first (sibling `<PARENT>` layout, external `link-cursor` outside the repo, no symlink for parent `.cursor`, MCP, Agents).
 
@@ -17,6 +17,7 @@ New teammates: follow [[Team-Setup]] first (sibling `<PARENT>` layout, external 
 - [[Decision-Log|D-010]] — Context7, Playwright, and other MCPs.
 - [[Decision-Log|D-011]] — mobile move by finger drag/swipe → L/R/U/D. No on-screen stick. Desktop WASD/arrows.
 - [[Decision-Log|D-013]] — live [[Gameplay-Data|RunState]] on client; persist only finished [[API|RunSubmit]].
+- [[Decision-Log|D-014]] — **TypeScript only** for client and server app code (`strict`, ESM). Rule `typescript.mdc`.
 - Physics is Phaser Arcade. Matter is out of scope. Placeholders stay rectangles ([[Art-Direction]]).
 
 ## Still open on purpose
@@ -29,7 +30,7 @@ D-005 stays a decision only. Bug and Tech Debt ship as entity modules first. Do 
 
 1. Look up Phaser and Express with Context7, then scaffold the client with the current official command (`npm create @phaserjs/game@latest` on the docs checked 2026-12-05). Fit the result into [[Game-Architecture]]. Do not keep a second sample scene.
 2. Add `server/` from [[Backend-Architecture]]. `express.json()` keeps the documented default body limit (100kb). A run payload is smaller than that.
-3. TypeScript `strict` on both packages. ESM. Header comment on every code file.
+3. TypeScript only on both packages (`strict`, ESM, `.ts`). Header comment on every code file. No new JS app modules.
 4. Ignore `node_modules/`, `dist/`, `*.sqlite`, `.env`, Playwright output. Commit `.cursor/`. Never commit MCP tokens.
 5. Dev and booth both call relative `/api/...` ([[Local-Deployment]]).
 6. Playwright can open the menu. Then start MVP-1.

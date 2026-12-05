@@ -19,9 +19,11 @@ Phone / desktop browser
 
 | Layer | Stack |
 |-------|--------|
-| Game | Phaser 3 + TypeScript + Vite |
-| Backend | Node + Express + SQLite |
+| Game | Phaser 3 + **TypeScript** + Vite |
+| Backend | Node + Express + **TypeScript** + SQLite |
 | Access | Laptop on local Wi-Fi; QR to laptop IP |
+
+Language: [[Decision-Log|D-014]] / [[Coding-Standards]] — TypeScript only for app code.
 
 ## Related
 

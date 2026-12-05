@@ -6,6 +6,18 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — MVP-0 scaffold + agent fleet sync
+
+- What shipped: npm workspaces monorepo (`shared` / `client` / `server`). Menu loads in Playwright at :5173. Express `/api/stats` on :3000. SQLite via `node:sqlite` (D-016). Agents 1–5 merged to current `main`. Draft constants in `client/src/config/constants.ts`.
+- Notes touched: [[Task-Board]], [[Roadmap]], [[Decision-Log]] (D-015, D-016), [[Database]], [[Backend-Architecture]], [[Game-Architecture]], README, this log.
+- Still open: Q-001, Q-002, Q-003 (draft values in constants). Next: parallel Agent hand-off for MVP-1…3.
+
+## 2026-12-05 — TypeScript only (D-014)
+
+- What shipped: [[Decision-Log|D-014]] — client and server application code are TypeScript only (`strict`, ESM, `.ts`). Rule `typescript.mdc`. Updated [[Coding-Standards]], architecture notes, and agent guidelines.
+- Notes touched: [[Decision-Log]], [[Coding-Standards]], [[Before-Development]], [[System-Overview]], [[Game-Architecture]], [[Backend-Architecture]], [[AI-Agent-Guidelines]], this log.
+- Still open: Q-001, Q-002, Q-003.
+
 ## 2026-12-05 — Default branch is main only
 
 - What shipped: Local `main` tracks `origin/main`. Docs no longer say `origin/master`. Remote `master` left for the user to delete by hand after setting GitHub default to `main`.

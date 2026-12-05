@@ -4,7 +4,7 @@ tags: [architecture, backend]
 
 # Backend Architecture
 
-Node + Express + SQLite under `server/`. Rules: [[Coding-Standards]].
+Node + Express + `node:sqlite` under `server/` ([[Decision-Log|D-016]]), written in **TypeScript** (`.ts`, strict, ESM — [[Decision-Log|D-014]]). Monorepo workspace [[Decision-Log|D-015]]. Rules: [[Coding-Standards]].
 
 ## Layout
 

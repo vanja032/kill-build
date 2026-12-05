@@ -4,7 +4,7 @@ tags: [architecture, database]
 
 # Database
 
-SQLite. Primary table:
+SQLite via Node built-in `node:sqlite` (`DatabaseSync`) — [[Decision-Log|D-016]]. File: `server/data/kill-build.sqlite` (gitignored). Primary table:
 
 ## `runs`
 

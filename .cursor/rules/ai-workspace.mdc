@@ -22,3 +22,5 @@ Before the first edit, confirm git toplevel and branch (`worktree-identity.mdc`)
 When a task or deploy is finished, follow `.cursor/skills/update-knowledge/SKILL.md` before the final reply.
 
 Library APIs and browser checks follow `mcp-and-docs.mdc`: Context7 first, Playwright for player-visible changes, other MCPs only when the task needs that system.
+
+Application code is TypeScript only (`typescript.mdc`, decision D-014).

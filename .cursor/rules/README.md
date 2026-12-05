@@ -10,6 +10,7 @@ Cursor loads `.mdc` files in this folder. Keep rule docs here too so the team ha
 | Obsidian knowledge | `obsidian-knowledge.mdc` | Always place docs under `.cursor/knowledge/` using the numbered Obsidian folder map. |
 | Worktree identity | `worktree-identity.mdc` | Confirm toplevel and branch before editing. `AgentN` means `agent/agentN`. |
 | Docs and MCP | `mcp-and-docs.mdc` | Context7 before library APIs. Playwright for player-visible checks. Other MCPs only when that system is the task. |
+| TypeScript | `typescript.mdc` | Client and server app code are TypeScript only (`strict`, ESM). |
 
 ## Candidates
 

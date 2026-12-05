@@ -12,7 +12,7 @@ tags: [dev, agents]
 6. Do not invent scope outside [[MVP-Scope|MVP Scope]] unless asked. Do not invent balance numbers (HP, spawn rates, score formula).
 7. Settled choices go in [[Decision-Log|Decision Log]]. Open ones go in [[Open-Questions|Open Questions]].
 8. Before the final reply of a completed task or deploy, follow `.cursor/skills/update-knowledge/SKILL.md`.
-9. Code follows [[Coding-Standards]]: modular, current, secure, no legacy and no duplicated logic, header comment on every code file. Layout is [[Game-Architecture]] and [[Backend-Architecture]].
+9. Code follows [[Coding-Standards]]: **TypeScript only** ([[Decision-Log|D-014]]), modular, current, secure, no legacy and no duplicated logic, header comment on every code file. Layout is [[Game-Architecture]] and [[Backend-Architecture]].
 10. Start from [[Before-Development]]. Library APIs go through Context7. Player-visible changes go through Playwright. Other MCPs only when that system is the task (`mcp-and-docs.mdc`, [[Decision-Log|D-010]]).
 
 ## Related

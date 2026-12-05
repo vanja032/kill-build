@@ -6,6 +6,30 @@ tags: [decisions, adr]
 
 Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 
+## D-016 — SQLite via node:sqlite
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Server persistence uses Node’s built-in `node:sqlite` (`DatabaseSync`). `better-sqlite3` is not used (native build failed on Node 26 / Windows).
+- **Why:** Booth laptop must install without a native compile step.
+- **Consequences:** [[Database]] / `server/src/db/index.ts`.
+
+## D-015 — npm workspaces monorepo
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Repo is an npm workspaces monorepo: `shared/`, `client/`, `server/`. Shared run/API types live in `@kill-build/shared`. Dev: Vite on 5173 proxies `/api` to Express on 3000. Booth: Express serves `client/dist` on 3000.
+- **Why:** Same-origin API (D-007) and one typed contract (D-014).
+- **Consequences:** Root `npm run dev` / `npm run build`.
+
+## D-014 — TypeScript only
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** All application code for client and server is **TypeScript** (`.ts`), ESM, with `strict` compiler options. Shared run/API shapes use TypeScript types ([[Gameplay-Data]], [[API]]). Do not introduce new JavaScript app modules. Tooling config files may be JS only when the tool requires it.
+- **Why:** One typed stack for Phaser and Express; fewer runtime surprises at the booth.
+- **Consequences:** Rule `typescript.mdc`. Scaffold and MVP work stay in TS. Details in [[Coding-Standards]].
+
 ## D-013 — Gameplay tracking data
 
 - **Date:** 2026-12-05

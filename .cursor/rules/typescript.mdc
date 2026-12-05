@@ -1,0 +1,14 @@
+---
+description: TypeScript is the only language for client and server application code
+alwaysApply: true
+---
+
+# TypeScript
+
+Application code is **TypeScript only** (`.ts`). See `.cursor/knowledge/05-Development/Coding-Standards.md` and decision D-014.
+
+- Client (`client/`) and server (`server/`): TypeScript + ESM. `strict` in `tsconfig`.
+- Do not add new `.js` / `.jsx` / `.mjs` app modules. Config may stay JS only when a tool requires it (e.g. some Vite/ESLint configs).
+- Prefer `unknown` + narrowing over `any`. `any` needs a one-line why comment.
+- Share run/API types in one place; do not duplicate interfaces on client and server.
+- Before using a library’s TypeScript API, check Context7 (`mcp-and-docs.mdc`).

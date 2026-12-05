@@ -6,9 +6,7 @@ tags: [architecture, client]
 
 ## Stack
 
-Phaser 3 + TypeScript + Vite. Placeholders = `Phaser.GameObjects.Rectangle`.
-
-Scaffold with the current official command after a Context7 check. On 2026-12-05 that command was `npm create @phaserjs/game@latest`. Move the generated files into the layout below and delete the sample scene.
+Phaser 3 + **TypeScript** (strict, ESM) + Vite. Placeholders = `Phaser.GameObjects.Rectangle`. App sources are `.ts` only ([[Decision-Log|D-014]]). Monorepo package `@kill-build/client` ([[Decision-Log|D-015]]).
 
 Physics is Arcade (fixed step). Matter is not used. Tunable numbers live in one module ([[Decision-Log|D-008]]).
 

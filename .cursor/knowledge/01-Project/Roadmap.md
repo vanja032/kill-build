@@ -8,7 +8,7 @@ Build order mirrors [[MVP-Scope]], with a skeleton first ([[Before-Development]]
 
 | Phase | Deliverable | Status |
 |-------|-------------|--------|
-| 0 | Skeleton: Phaser client, Express server, strict TypeScript, `/api` on the same origin | todo |
+| 0 | Skeleton: Phaser client, Express server, strict TypeScript, `/api` on the same origin | done |
 | 1 | Arena + movement (touch swipe L/R/U/D; WASD) | todo |
 | 2 | Auto-shoot nearest enemy | todo |
 | 3 | Bug + Tech Debt spawn / collide / HP | todo |

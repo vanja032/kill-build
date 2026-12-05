@@ -2,6 +2,7 @@ node_modules/
 dist/
 build/
 coverage/
+data/
 *.sqlite
 *.sqlite3
 *.tsbuildinfo
@@ -11,3 +12,5 @@ coverage/
 playwright-report/
 test-results/
 blob-report/
+.playwright-mcp/
+mvp0-menu.png

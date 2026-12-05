@@ -12,7 +12,7 @@ Status words: `todo`, `doing`, `done`, `backlog`. The `update-knowledge` skill s
 
 | ID | Task | Status |
 |----|------|--------|
-| MVP-0 | Scaffold client + server, strict TypeScript, same-origin `/api`, Playwright opens the menu | todo |
+| MVP-0 | Scaffold client + server, strict TypeScript, same-origin `/api`, Playwright opens the menu | done |
 | MVP-1 | Arena + player movement (touch swipe L/R/U/D, no stick; keyboard) | todo |
 | MVP-2 | Auto-shooting | todo |
 | MVP-3 | Bug + Tech Debt spawning, collisions, HP | todo |

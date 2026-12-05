@@ -4,7 +4,16 @@ tags: [dev, standards]
 
 # Coding Standards
 
-Accepted in [[Decision-Log|D-006]]. Layout: [[Game-Architecture]], [[Backend-Architecture]].
+Accepted in [[Decision-Log|D-006]] and [[Decision-Log|D-014]]. Layout: [[Game-Architecture]], [[Backend-Architecture]].
+
+## Language — TypeScript
+
+- **TypeScript only** for application code on client and server (`.ts` files).
+- ESM modules. `tsconfig` uses `strict` (including `noImplicitAny`, `strictNullChecks`).
+- Do not add new `.js` / `.jsx` / `.mjs` app sources. A config file may be JS only if the tool cannot load TS (document why in the file header).
+- Prefer `unknown` + type guards over `any`. If `any` is unavoidable, one-line comment with the reason.
+- Public types for runs/stats live in one shared module (or mirrored from one source of truth) — align with [[Gameplay-Data]] and [[API]] (`timeLeft` in JSON, `time_left` in SQLite).
+- Phaser and Express APIs: look up current TypeScript usage via Context7 before coding (`mcp-and-docs.mdc`).
 
 ## Shape
 
@@ -19,10 +28,10 @@ Accepted in [[Decision-Log|D-006]]. Layout: [[Game-Architecture]], [[Backend-Arc
 
 - The client never opens SQLite and never imports `server/`.
 - SQL is parameterized. Queries live in one module next to [[Database]].
-- `POST /api/runs` checks `nickname`, `score`, `kills`, `time_left`, and `saved`. Reject unexpected types and unbounded numbers. Limit the JSON body size.
+- `POST /api/runs` checks `nickname`, `score`, `kills`, `timeLeft`, and `saved`. Reject unexpected types and unbounded numbers. Limit the JSON body size.
 - No secrets in the repo. A local SQLite path is fine.
 - Booth URL comes from the page host (`window.location`). Do not hardcode a laptop IP.
-- Do not use `eval`. Do not use `any` unless a one-line comment says why.
+- Do not use `eval`.
 
 ## File header
 
@@ -37,10 +46,10 @@ Every code file starts with a block comment: what it is, and what it is for. Add
 
 ## Stack map
 
-- Phaser code stays under `client/src/`.
-- Express stays under `server/src/`. One upgrade per file: `idea.ts`, `clion.ts`, `junie.ts`.
+- Phaser code stays under `client/src/` as `.ts`.
+- Express stays under `server/src/` as `.ts`. One upgrade per file: `idea.ts`, `clion.ts`, `junie.ts`.
 - When behavior changes, follow `.cursor/skills/update-knowledge/SKILL.md` before the final reply.
-- Before using a library API, follow `mcp-and-docs.mdc` (Context7). Tunable game numbers live in one module ([[Decision-Log|D-008]]).
+- Tunable game numbers live in one module ([[Decision-Log|D-008]]).
 
 ## Related
 
