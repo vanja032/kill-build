@@ -1,0 +1,16 @@
+---
+description: Use the shared AI/ folder for team skills, rules, and knowledge
+alwaysApply: true
+---
+
+# AI workspace
+
+This repo keeps shared agent assets under `AI/` (tracked in git — never gitignore the whole `AI/` tree).
+
+- Skills: `AI/skills/<skill-name>/SKILL.md`
+- Rules docs: `AI/rules/`
+- Knowledge: `AI/knowledgement/`
+
+When the user asks for parallel agents, worktrees, or multi-agent orchestration, read and follow `AI/skills/parallel-orchestration/SKILL.md` before creating folders or branches.
+
+Prefer conventions documented under `AI/` over inventing a new layout.
