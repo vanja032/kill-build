@@ -1,0 +1,110 @@
+---
+tags: [decisions, adr]
+---
+
+# Decision Log
+
+Use [[Decision-Template|Decision Template]] for new entries. Newest first.
+
+## D-013 — Gameplay tracking data
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** One live `RunState` on the client tracks phase, timer, deadline fill, player, kills, upgrades, enemies, and bullets. Finished runs become `RunSubmit` for [[API]]. Optional in-memory `GameplayEvent` list is not persisted in MVP. Shapes live in [[Gameplay-Data]].
+- **Why:** Systems need one place to read counters instead of duplicated fields on scenes.
+- **Consequences:** Persist only the finished run row ([[Database]]). Do not invent extra SQLite tables for mid-run events until asked.
+
+## D-012 — Team setup: sibling layout, scripts outside the repo
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Every environment recreates `<PARENT>/kill-build` plus sibling `Agents/` (optional) and sibling `link-cursor.ps1` / `link-cursor.sh`. Those helpers stay **outside** the git repo. Parent `<PARENT>/.cursor` is a **real file copy** of `kill-build/.cursor`. Junctions and symlinks are forbidden for that path. Optional `-InstallUserSkills` copies skills into the user skills folder as real files. Opening `kill-build` alone needs no sync. Guide: [[Team-Setup]].
+- **Why:** Cursor `realpath()` drops parent skills when `.cursor` is only a link; external sync scripts must not pollute the main project tree.
+- **Consequences:** Document the parent layout in knowledge/READMEs. Re-run `link-cursor` after pulls that change `.cursor/` when using the parent workspace.
+
+## D-011 — Mobile move by touch gesture, no on-screen stick
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** Earlier booth notes described a virtual left-thumb joystick. That is rejected for this project.
+- **Decision:** On mobile web, the player moves by detecting finger drag / swipe on the play surface and mapping it to left, right, up, or down. There is no on-screen joystick, D-pad, or other move controller. Desktop stays WASD / arrows. Shooting stays automatic.
+- **Why:** Full-screen booth play without covering the arena with a stick widget.
+- **Consequences:** Written in [[Controls]], [[UI-UX]], [[Player]]-facing notes, and MVP-1. Input lives in `systems/` (touch + keyboard), not as a `ui/` joystick asset.
+
+## D-010 — Context7, Playwright, and other MCPs
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Context7 is required before using or stating a library API. Playwright MCP (`npx @playwright/mcp@latest`) verifies player-visible changes when that namespace is loaded. Other MCPs are used only when the task needs that system. JetBrains IDE actions use `jetbrains_air_ide`. Game data stays in SQLite. Tokens stay in the local MCP config, never in the repo.
+- **Why:** Library docs go stale, and a booth game has to be proven in a browser.
+- **Consequences:** Rule `mcp-and-docs.mdc`. If Playwright is not connected, the reply says the UI was not verified.
+
+## D-009 — Run and stats JSON
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** JSON in the API is camelCase. `POST /api/runs` accepts `nickname` (trimmed, 1–16 chars, no control characters), `score` and `kills` (integers ≥ 0), `timeLeft` (integer 0–120), and `saved` (boolean). Success is `201` with `{ "id" }`. A bad body is `400` with `{ "error" }`. The column stays `time_left`. `GET /api/stats` returns `totalSaved`, `highScore` (`{ nickname, score }` or `null`), and `top10` (array of `{ nickname, score, saved }`, empty until the stretch UI needs it).
+- **Why:** Client and server can be built in parallel against one contract.
+- **Consequences:** Written in [[API]] and [[Database]]. `express.json()` stays at the documented 100kb default.
+
+## D-008 — One module for tunable numbers
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** HP, speeds, damage, fire rate, kills per level, and deadline-bar fill live in one client module. They move into the D-005 JSON only when that task is requested. Playtest values are written back to the design notes. They are not copied into scenes.
+- **Why:** Q-002 and Q-003 are still open, and the code still needs one place to read them.
+- **Consequences:** [[Before-Development]]. Q-001, Q-002, and Q-003 stay open.
+
+## D-007 — One origin for the booth
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** The phone loads the game and calls `/api` on the same origin. The booth server listens on all interfaces and serves the built client plus the API. Dev uses that same relative `/api` path. Closes Q-004.
+- **Why:** The QR code is one URL. A second host breaks phones on booth Wi-Fi.
+- **Consequences:** [[Local-Deployment]]. No hardcoded laptop IP in source.
+
+## D-006 — Codebase shape
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Client and server stay clean, modular, secure, and current. No legacy paths and no duplicated logic. Each code file starts with a header comment. Rules live in [[Coding-Standards]]. Layout lives in [[Game-Architecture]] and [[Backend-Architecture]].
+- **Why:** New work should extend one structure instead of leaving a second copy beside it.
+- **Consequences:** A change that replaces a behavior also deletes the old path in the same edit.
+
+## D-005 — One JSON for enemies and spawns
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** Extra enemy types and spawn patterns should be data, not a new hardcoded path each time.
+- **Decision:** One JSON config will own enemies, spawn points, and the other variation data. A new variation is a new entry in that file. The file, the schema, and the loader are not created yet. Until a later task asks for them, this decision is the only record. Do not add the JSON or describe its fields in other notes.
+- **Why:** Content can grow by editing config instead of copying code.
+- **Consequences:** Schema, path, and load time stay unset on purpose.
+
+## D-004 — Wiki link shape
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Vault links use the filename: `[[File-Name|Label]]`. No `../`.
+- **Why:** Obsidian does not resolve `../` wiki links reliably.
+
+## D-003 — Update knowledge when a task finishes
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** After every completed task or deploy, follow `.cursor/skills/update-knowledge/SKILL.md` and prepend `05-Development/Session-Log.md`. Parallel orchestration ends with that skill.
+- **Why:** Design notes were drifting from what agents shipped.
+- **Consequences:** `Task-Board.md`, `Roadmap.md`, and `Session-Log.md` are shared. Each agent updates only the notes its task changed, plus one session entry.
+
+## D-001 — Knowledge vault location
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Decision:** Durable docs live in `.cursor/knowledge/` (Obsidian structure). Renamed from `knowledgement`.
+- **Why:** Single shared AI workspace under `.cursor/`; Obsidian-friendly numbered folders.
+
+## D-002 — Placeholder art
+
+- **Date:** (from project desc)
+- **Status:** accepted
+- **Decision:** MVP uses colored rectangles/cubes, not sprites.
+- **Why:** Ship booth demo fast; sprites are stretch.

@@ -1,0 +1,18 @@
+---
+description: Confirm git toplevel and branch before editing this repo
+alwaysApply: true
+---
+
+# Worktree identity
+
+Before the first edit in a turn, from the checkout you are about to change:
+
+```powershell
+git rev-parse --show-toplevel
+git branch --show-current
+```
+
+- Folder `Agents/AgentN` must be branch `agent/agentN`.
+- Main checkout `kill-build` must be branch `main`.
+- Edit only that checkout. Do not write into another Agent folder, and do not write into `main` from an agent worktree.
+- Local `main` tracks `origin/master`. Push only when the user asks.

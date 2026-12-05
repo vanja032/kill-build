@@ -2,6 +2,10 @@
 
 Run these from the main repo (`kill-build`) unless a step says otherwise.
 
+## Skills on the parent workspace
+
+If Cursor is opened on `<PARENT>` (not on `kill-build`), sync with `<PARENT>/link-cursor.ps1` or `link-cursor.sh` (outside the git repo). Use a real copy. Do not symlink `<PARENT>/.cursor`. Details: `.cursor/knowledge/05-Development/Team-Setup.md`.
+
 ## Resolve the parent folder
 
 PowerShell:
@@ -88,6 +92,10 @@ These are optional and temporary. They do not replace `Agents/AgentN`.
 - Setup hooks: `.cursor/worktrees.json` (`setup-worktree-windows`, `setup-worktree-unix`).
 
 Cursor may delete old session worktrees, including ones with uncommitted work, once they fall outside its machine cap. Keep the team fleet under `<PARENT>/Agents`.
+
+## After a task is finished
+
+Follow `.cursor/skills/update-knowledge/SKILL.md` on the agent's own branch before the final reply. That step is also the last section of `SKILL.md`.
 
 ## This machine
 

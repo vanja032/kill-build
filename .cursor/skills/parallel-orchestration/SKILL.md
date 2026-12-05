@@ -87,9 +87,11 @@ Tell the user to open `<PARENT>/Agents/AgentN` in its own Cursor window, with:
 - One task
 - The files that agent owns
 - Instruction to leave every other Agent folder and `main` untouched
+- When the task is done, follow `.cursor/skills/update-knowledge/SKILL.md` before stopping
 
 ## Finish and sync
 
+- Before calling the task done, follow `.cursor/skills/update-knowledge/SKILL.md` on that agent's branch.
 - Commit only on that agent's branch, and only when the user asks.
 - Bring finished work back with a merge or PR into `main`.
 - After `main` moves, update an agent with `git merge main` inside that worktree.
@@ -120,6 +122,7 @@ Parallel orchestration:
 - [ ] Each agent has its own window, task, and file set
 - [ ] Absolute paths were reported
 - [ ] .cursor/ was not gitignored
+- [ ] Finished agents followed update-knowledge on their own branch
 ```
 
 ## Hard rules
@@ -134,4 +137,12 @@ Parallel orchestration:
 ## More detail
 
 - Commands for bash and the full fleet: [reference.md](reference.md)
-- Same layout in long form: [../../../AGENTS_WORKTREES.md](../../../AGENTS_WORKTREES.md)
+- Long-form layout: `AGENTS_WORKTREES.md` at the `kill-build` root
+
+## After each agent finishes
+
+When that agent's task is completed or deployed, read and follow `.cursor/skills/update-knowledge/SKILL.md` before the final reply.
+
+Do this on the agent's own branch. Do not edit `main` or another Agent folder to write the update.
+
+Knowledge notes are shared. Update only the notes that task changed, plus one new entry at the top of `.cursor/knowledge/05-Development/Session-Log.md`. `Task-Board.md`, `Roadmap.md`, and `Session-Log.md` are shared — if several agents finish together, those three files will need a merge. Do not give the same knowledge file to two agents in one wave.

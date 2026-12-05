@@ -5,10 +5,20 @@ alwaysApply: true
 
 # Cursor AI workspace
 
-This repo keeps all shared agent assets under `.cursor/` (tracked in git — never gitignore that tree).
+Shared agent assets live under `.cursor/` (tracked in git — never gitignore that tree).
 
 - Skills: `.cursor/skills/<skill-name>/SKILL.md`
 - Rules: `.cursor/rules/`
-- Knowledge: `.cursor/knowledgement/`
+- Knowledge: `.cursor/knowledge/` (Obsidian vault; see `obsidian-knowledge.mdc`)
 
-Do not create a separate top-level `AI/` folder. When the user asks for parallel agents, worktrees, or multi-agent orchestration, read and follow `.cursor/skills/parallel-orchestration/SKILL.md` before creating folders or branches.
+Do not create a separate top-level `AI/` folder.
+
+When Cursor is opened on the parent of `kill-build`, that parent needs a **real** `.cursor/` copy (not a junction or symlink). Junctions are resolved away from the parent workspace. Run `<PARENT>/link-cursor.ps1` (or `link-cursor.sh`) — helpers live **outside** the git repo — then start a new chat. Recreate that sibling layout on every machine. Full steps: `.cursor/knowledge/05-Development/Team-Setup.md`.
+
+When the user asks for parallel agents, worktrees, or multi-agent orchestration, read and follow `.cursor/skills/parallel-orchestration/SKILL.md` before creating folders or branches.
+
+Before the first edit, confirm git toplevel and branch (`worktree-identity.mdc`).
+
+When a task or deploy is finished, follow `.cursor/skills/update-knowledge/SKILL.md` before the final reply.
+
+Library APIs and browser checks follow `mcp-and-docs.mdc`: Context7 first, Playwright for player-visible changes, other MCPs only when the task needs that system.

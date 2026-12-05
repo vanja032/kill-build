@@ -29,6 +29,7 @@ Worktrees must sit **next to** the main repo (sibling `Agents/` folder), **not**
 1. The directory must be a git repository.
 2. There must be **at least one commit** on `main`. Git cannot create worktrees before `HEAD` exists.
 3. If the repo is empty, create a minimal first commit first (for example a `README.md`), then continue.
+4. Teammate Cursor / skills setup: `.cursor/knowledge/05-Development/Team-Setup.md`. Recreate the sibling `<PARENT>` layout on each machine. If the Cursor workspace is the **parent** of `kill-build`, run `<PARENT>/link-cursor.ps1` (or `.sh`) — scripts stay **outside** the repo — for a **real** `.cursor` copy; never a symlink.
 
 ## Setup steps (PowerShell / Windows)
 
@@ -89,7 +90,7 @@ ls <PARENT>/Agents
    - `<PARENT>/Agents/Agent4`
    - `<PARENT>/Agents/Agent5`
 3. Assign one task per agent/window so edits stay isolated.
-4. When an agent finishes, commit on its branch, then merge or open a PR into `main`.
+4. When an agent finishes, follow `.cursor/skills/update-knowledge/SKILL.md` on that branch. Commit only if asked, then merge or open a PR into `main`.
 
 ## Adding another agent later
 
@@ -124,6 +125,7 @@ git merge main
 - Do not force-push or delete other agents' branches unless the user asks.
 - After creating or moving worktrees, run `git worktree list` and report the paths to the user.
 - Prefer showing this file's paths with the real `<PARENT>` resolved for the current machine.
+- When a task is completed or deployed, follow `.cursor/skills/update-knowledge/SKILL.md` on that agent's branch before the final reply.
 
 ## Current machine snapshot
 

@@ -1,0 +1,42 @@
+---
+description: Always follow the Obsidian knowledge/ vault structure when creating or moving docs
+alwaysApply: true
+---
+
+# Obsidian knowledge structure
+
+Durable project knowledge lives only under `.cursor/knowledge/` (never `knowledgement/`, never a top-level `docs/` duplicate).
+
+## Fixed tree
+
+```text
+knowledge/
+├── 00-Home.md
+├── 01-Project/
+├── 02-Game-Design/          # Enemies/, Upgrades/
+├── 03-Architecture/
+├── 04-Visuals/
+├── 05-Development/
+├── 06-Decisions/
+└── 07-Templates/
+```
+
+## When creating files
+
+- Put notes in the matching numbered folder; do not invent parallel roots.
+- New enemy / upgrade / task / decision → copy from `07-Templates/`, then link from the parent index note.
+- Prefer editing an existing note over adding a near-duplicate.
+- Wiki links use the filename: `[[Decision-Log|Decision Log]]`. Do not use `../`.
+- Settled choices → `06-Decisions/Decision-Log.md`; unresolved → `Open-Questions.md`.
+- After adding a major note, link it from `00-Home.md` if it is a new top-level page.
+- When a task or deploy is finished, follow `.cursor/skills/update-knowledge/SKILL.md` before the final reply. Log it in `05-Development/Session-Log.md`.
+
+## Examples
+
+```text
+✅ knowledge/02-Game-Design/Enemies/Client-Request.md
+✅ knowledge/06-Decisions/Decision-Log.md  (append entry)
+❌ knowledgement/...
+❌ knowledge/enemies/bug.md               (wrong folder / casing)
+❌ AI/notes/game.md                       (outside vault)
+```

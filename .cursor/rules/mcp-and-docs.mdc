@@ -1,0 +1,26 @@
+---
+description: Use Context7 before library APIs, Playwright for player-visible checks, and other MCPs only when the task needs them
+alwaysApply: true
+---
+
+# Docs and MCP
+
+Discover a tool's schema before calling it. Never copy secrets, tokens, or `mcp.json` into a file, a commit, or a docs query.
+
+## Context7
+
+Before writing code, config, or a factual claim about a library API, option, default, or version, call `resolve-library-id`, then `query-docs`, unless this conversation already has that doc. This covers Phaser, Vite, Express, SQLite, and Playwright. If Context7 errors, say what you did not check and do not invent the API.
+
+## Playwright
+
+A change the player can see is verified in a browser. Use the `playwright` MCP when that namespace is loaded: open the local game, run the changed flow, and check the result. If it is not loaded, say so. Do not claim the UI was verified.
+
+The server is `npx @playwright/mcp@latest`. Keep that config local. Do not commit it with credentials.
+
+## Other MCPs
+
+Use another MCP only when the task needs that system. `jetbrains_air_ide` is for JetBrains IDE actions. Game runs go in SQLite on the booth laptop. Do not use the Postgres MCP for this project.
+
+## Project docs win
+
+`.cursor/knowledge/` and `.cursor/rules/` win when a library example disagrees with them.
