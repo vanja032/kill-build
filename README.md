@@ -4,13 +4,13 @@ Project workspace for parallel agent development via git worktrees.
 
 ## Shared AI assets
 
-Team skills, rules, and knowledge live under [`AI/`](./AI/) (tracked in git — not ignored):
+Everything for agents lives under [`.cursor/`](./.cursor/) (tracked in git — not ignored):
 
-- Skills: [`AI/skills/`](./AI/skills/)
-- Rules: [`AI/rules/`](./AI/rules/)
-- Knowledgement: [`AI/knowledgement/`](./AI/knowledgement/)
+- Skills: [`.cursor/skills/`](./.cursor/skills/)
+- Rules: [`.cursor/rules/`](./.cursor/rules/)
+- Knowledgement: [`.cursor/knowledgement/`](./.cursor/knowledgement/)
 
-First skill: [parallel-orchestration](./AI/skills/parallel-orchestration/SKILL.md)
+First skill: [parallel-orchestration](./.cursor/skills/parallel-orchestration/SKILL.md)
 
 ## Agent worktrees
 

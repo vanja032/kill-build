@@ -1,16 +1,14 @@
 ---
-description: Use the shared AI/ folder for team skills, rules, and knowledge
+description: Use .cursor/ as the single shared folder for skills, rules, and knowledge
 alwaysApply: true
 ---
 
-# AI workspace
+# Cursor AI workspace
 
-This repo keeps shared agent assets under `AI/` (tracked in git — never gitignore the whole `AI/` tree).
+This repo keeps all shared agent assets under `.cursor/` (tracked in git — never gitignore that tree).
 
-- Skills: `AI/skills/<skill-name>/SKILL.md`
-- Rules docs: `AI/rules/`
-- Knowledge: `AI/knowledgement/`
+- Skills: `.cursor/skills/<skill-name>/SKILL.md`
+- Rules: `.cursor/rules/`
+- Knowledge: `.cursor/knowledgement/`
 
-When the user asks for parallel agents, worktrees, or multi-agent orchestration, read and follow `AI/skills/parallel-orchestration/SKILL.md` before creating folders or branches.
-
-Prefer conventions documented under `AI/` over inventing a new layout.
+Do not create a separate top-level `AI/` folder. When the user asks for parallel agents, worktrees, or multi-agent orchestration, read and follow `.cursor/skills/parallel-orchestration/SKILL.md` before creating folders or branches.
