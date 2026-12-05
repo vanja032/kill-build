@@ -10,7 +10,7 @@ export class ScopeCreep implements Enemy {
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp = 5;
   hp = 5;
-  readonly speed = 100;
+  readonly speed = 92;
   readonly damage = 2;
   readonly splitCount = 3;
   private readonly healthBar: EnemyHealthBar;

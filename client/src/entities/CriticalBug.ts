@@ -10,7 +10,7 @@ export class CriticalBug implements Enemy {
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp = 2;
   hp = 2;
-  readonly speed = 230;
+  readonly speed = 210;
   readonly damage = 2;
   private readonly healthBar: EnemyHealthBar;
 

@@ -24,11 +24,16 @@ export class FullscreenToggle {
     this.root.type = 'button';
     this.root.className = this.floating ? 'kb-fs-btn kb-fs-btn-float' : 'kb-hud-icon-btn';
 
-    this.onChange = () => this.syncIcon();
+    this.onChange = () => {
+      this.syncIcon();
+      // Fullscreen resize often drops pointerups — notify scenes to clear pads.
+      this.game.events.emit('kb-fullscreen-change', this.isFullscreen());
+    };
     this.syncIcon();
 
     // pointerdown (not click): more reliable over the Phaser canvas on mobile.
     this.root.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       void this.toggle();
     });

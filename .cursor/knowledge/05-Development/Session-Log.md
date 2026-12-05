@@ -6,6 +6,31 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Booth UX + realtime failed pilots
+
+- What shipped: Restructured booth (join steps, stat cards, winners); creative dead pilots; SSE `/api/booth/events` so fails fall instantly from top to bottom.
+- Notes touched: [[API]], [[UI-UX]], this log.
+
+## 2026-12-05 — Booth graveyard of failed pilots
+
+- What shipped: `GET /api/stats.recentFailed`; booth host drops red X player cubes with nicknames from the top to the bottom near the QR.
+- Notes touched: [[API]], [[UI-UX]], this log.
+
+## 2026-12-05 — Auto-save only + slower pacing
+
+- What shipped: Removed GameOver SAVE button (auto-save only); slowed player fire/move, enemy chase speeds, and spawn cadence.
+- Notes touched: [[UI-UX]], [[Progression]], this log.
+
+## 2026-12-05 — Post-upgrade tool about panel
+
+- What shipped: After upgrade pick, black center panel with longer JetBrains tool description + OK before resume.
+- Notes touched: [[UI-UX]], this log.
+
+## 2026-12-05 — Tips mask over HUD + move/rotate copy
+
+- What shipped: Controls hint z-400 solid black over HP/XP/MENU/FS; copy clarifies left = movement, right = rotation/aim; tap to continue.
+- Notes touched: [[UI-UX]], this log.
+
 ## 2026-12-05 — Tool purpose + Air/ACP upgrade copy
 
 - What shipped: Short product purpose above each upgrade box; Air chain retitled Coding Agent → ACP Connect → Parallel Agents (same `airAgents` effects).

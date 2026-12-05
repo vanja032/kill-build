@@ -1,4 +1,5 @@
 ﻿Official JetBrains product icons (SVG) — used on upgrade cards:
+Brand mark (booth): /assets/brand/jetbrains-simple.svg from @jetbrains/logos
 Brand storage: https://resources.jetbrains.com/storage/products/company/brand/logos/
 - idea, clion, junie, pycharm, webstorm, rider, datagrip, goland, rustrover,
   phpstorm, rubymine, teamcity, youtrack, qodana, resharper, dotmemory,

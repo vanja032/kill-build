@@ -1,5 +1,5 @@
 /**
- * ControlsHint — HTML overlay. Tap START (or the scrim) to play.
+ * ControlsHint — HTML overlay. Game stays paused until the player taps.
  */
 import { getGameHost } from './domHost';
 
@@ -14,19 +14,19 @@ export class ControlsHint {
     this.root = document.createElement('div');
     this.root.className = 'kb-hint';
     this.root.innerHTML = `
-      <div class="kb-hint-row" aria-hidden="true">
-        <div class="kb-pad-hint lime">
-          <span>LEFT<br>MOVE</span>
-          <div class="kb-pad-box"><i></i></div>
+      <div class="kb-hint-body">
+        <div class="kb-hint-row" aria-hidden="true">
+          <div class="kb-pad-hint lime">
+            <span>LEFT SIDE<br>MOVEMENT</span>
+            <div class="kb-pad-box"><i></i></div>
+          </div>
+          <div class="kb-hint-divider" aria-hidden="true"></div>
+          <div class="kb-pad-hint cyan">
+            <span>RIGHT SIDE<br>ROTATION</span>
+            <div class="kb-pad-box"><i></i></div>
+          </div>
         </div>
-        <div class="kb-pad-hint cyan">
-          <span>RIGHT<br>AIM</span>
-          <div class="kb-pad-box"><i></i></div>
-        </div>
-      </div>
-      <div class="kb-hint-center">
-        <button type="button" class="kb-btn kb-btn-lime" data-start>START</button>
-        <p>LEFT HALF MOVES  ·  RIGHT HALF AIMS</p>
+        <p class="kb-hint-tap">TAP TO CONTINUE</p>
       </div>
     `;
     this.root.addEventListener('pointerdown', (event) => {
@@ -34,7 +34,6 @@ export class ControlsHint {
       this.dismiss();
     });
     getGameHost().appendChild(this.root);
-    window.setTimeout(() => this.dismiss(), 8000);
   }
 
   dismiss(): void {

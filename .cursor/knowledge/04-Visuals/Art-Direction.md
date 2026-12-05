@@ -25,6 +25,8 @@ In-run arena: animated neon void (`visuals/ArenaBackdrop`) — scrolling circuit
 
 Kill FX (`visuals/KillFx`): short neon shard burst + expanding ring on every enemy death (contact/hurt and bullet paths), tinted by enemy kind.
 
+Hit feedback (`visuals/DamageFlash`): red edge vignette on the camera when the player takes damage; fades quickly.
+
 Tone: arcade survival shooter, JetBrains product education on upgrade cards — not a full branded marketing site UI.
 
 ## Related

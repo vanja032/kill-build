@@ -9,6 +9,7 @@ Contract: [[Decision-Log|D-009]]. Same origin: [[Decision-Log|D-007]]. Body limi
 | Method | Path | Success | Failure |
 |--------|------|---------|---------|
 | `GET` | `/api/booth` | `200` [[Local-Deployment|BoothInfo]] | `500` `{ "error" }` |
+| `GET` | `/api/booth/events` | SSE stream (`failed` / `saved` / `ping`) | connection drop |
 | `POST` | `/api/runs` | `201` `{ "id" }` | `400` `{ "error" }` |
 | `GET` | `/api/stats` | `200` stats object | `500` `{ "error" }` |
 
@@ -43,11 +44,13 @@ Stored in [[Database]] as `time_left`. Extra fields are ignored. Missing or inva
 {
   "totalSaved": 0,
   "highScore": null,
-  "top10": []
+  "top10": [],
+  "recentSaved": [{ "id": 2, "nickname": "neo", "score": 900 }],
+  "recentFailed": [{ "id": 1, "nickname": "ada", "score": 120 }]
 }
 ```
 
-`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "nickname", "score", "saved" }`. Menu shows total saved and high score (MVP-6). GameOver posts via `client/src/api/client.ts`. The `top10` array is part of the contract so the stretch board does not change the route.
+`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "nickname", "score", "saved" }`. `recentSaved` is the last 10 wins for the booth main list. `recentFailed` is newest-first failed runs (up to 200) for the booth graveyard. Menu shows total saved and high score (MVP-6). GameOver posts via `client/src/api/client.ts`.
 
 ## Related
 

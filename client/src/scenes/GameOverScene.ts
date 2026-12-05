@@ -13,7 +13,6 @@ export class GameOverScene extends Phaser.Scene {
   private result: RunResult | undefined;
   private panel: HTMLElement | undefined;
   private statusText: HTMLElement | undefined;
-  private saveBtn: HTMLButtonElement | undefined;
   private submitting = false;
   private submitted = false;
   private nickname = '';
@@ -45,11 +44,10 @@ export class GameOverScene extends Phaser.Scene {
       this.panel?.remove();
       this.panel = undefined;
       this.statusText = undefined;
-      this.saveBtn = undefined;
     });
 
     if (this.nickname.length >= 1) {
-      void this.onSave(this.nickname);
+      void this.autoSave(this.nickname);
     } else {
       this.setStatus('NO NICKNAME — RETURN TO MENU', NEON.hot);
     }
@@ -63,41 +61,45 @@ export class GameOverScene extends Phaser.Scene {
     const timeLeft = Math.max(0, Math.floor(this.result?.timeLeft ?? 0));
     const pilot = this.nickname.length > 0 ? this.nickname : 'NO NAME';
 
+    const banner = saved ? 'CONGRATS' : 'EXCEPTION';
+    const accent = saved ? NEON.lime : NEON.hot;
     const root = document.createElement('div');
     root.className = 'kb-over';
     root.innerHTML = `
-      <h2 style="color:${saved ? NEON.lime : NEON.hot};text-shadow:0 0 12px ${saved ? NEON.lime : NEON.hot}">${title}</h2>
+      <p class="kb-over-banner" style="color:${accent};text-shadow:0 0 16px ${accent}">${banner}</p>
+      <h2 style="color:${accent};text-shadow:0 0 12px ${accent}">${title}</h2>
       <p class="stats"></p>
       <p class="status" data-status></p>
       <div class="actions">
-        <button type="button" class="kb-btn" data-save>SAVE RUN</button>
         <button type="button" class="kb-btn kb-btn-lime" data-again>PLAY AGAIN</button>
         <button type="button" class="kb-btn" data-menu>MENU</button>
       </div>
     `;
     const stats = root.querySelector('.stats');
     if (stats) {
-      stats.textContent = `PILOT  ${pilot}\nKILLS  ${kills}    SCORE  ${score}    TIME  ${timeLeft}S`;
+      const safePilot = pilot
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+      stats.innerHTML =
+        `PILOT  ${safePilot}<br>` +
+        `<span class="kb-stat-kills">KILLS  ${kills}</span>    ` +
+        `<span class="kb-stat-score">SCORE  ${score}</span>    ` +
+        `<span class="kb-stat-time">TIME  ${timeLeft}<span class="kb-time-unit">s</span></span>`;
     }
     const status = root.querySelector('[data-status]');
-    const save = root.querySelector('[data-save]');
-    const again = root.querySelector('[data-again]');
-    const menu = root.querySelector('[data-menu]');
-    if (!(status instanceof HTMLElement) || !(save instanceof HTMLButtonElement)) {
+    if (!(status instanceof HTMLElement)) {
       return;
     }
     this.statusText = status;
-    this.saveBtn = save;
-    save.addEventListener('click', () => {
-      void this.onSave(this.nickname);
-    });
-    again?.addEventListener('click', () => {
+    root.querySelector('[data-again]')?.addEventListener('click', () => {
       ensureLandscape(this.game);
       this.panel?.remove();
       this.scene.stop('GameOver');
       this.scene.start('Game');
     });
-    menu?.addEventListener('click', () => {
+    root.querySelector('[data-menu]')?.addEventListener('click', () => {
       ensureLandscape(this.game);
       this.panel?.remove();
       this.scene.stop('GameOver');
@@ -115,7 +117,7 @@ export class GameOverScene extends Phaser.Scene {
     return readStoredNickname();
   }
 
-  private async onSave(nickname: string): Promise<void> {
+  private async autoSave(nickname: string): Promise<void> {
     if (this.submitting || this.submitted || !this.result) {
       return;
     }
@@ -136,10 +138,6 @@ export class GameOverScene extends Phaser.Scene {
         saved: this.result.saved === true,
       });
       this.submitted = true;
-      if (this.saveBtn) {
-        this.saveBtn.textContent = 'SAVED';
-        this.saveBtn.disabled = true;
-      }
       this.setStatus(`SAVED AS ${nickname}`, NEON.lime);
     } catch (err) {
       this.submitting = false;

@@ -2,6 +2,7 @@
  * routes/runs — POST /api/runs
  */
 import { Router } from 'express';
+import { publishFailedRun, publishSavedRun } from '../booth/liveHub.js';
 import { insertRun } from '../db/index.js';
 import { validateRunPayload } from '../validation/runPayload.js';
 
@@ -16,6 +17,16 @@ runsRouter.post('/runs', (req, res) => {
 
   try {
     const id = insertRun(parsed.value);
+    const run = {
+      id,
+      nickname: parsed.value.nickname,
+      score: parsed.value.score,
+    };
+    if (parsed.value.saved) {
+      publishSavedRun(run);
+    } else {
+      publishFailedRun(run);
+    }
     res.status(201).json({ id });
   } catch {
     res.status(500).json({ error: 'Failed to save run' });

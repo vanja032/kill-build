@@ -1,7 +1,6 @@
 /* DOM chrome above the Phaser canvas. Text stays sharp at any DPR. */
 
 #game-container .kb-menu,
-#game-container .kb-hint,
 #game-container .kb-over {
   position: absolute;
   inset: 0;
@@ -211,7 +210,6 @@
   white-space: pre-line;
 }
 
-#game-container .kb-hint,
 #game-container .kb-over {
   z-index: 50;
   pointer-events: auto;
@@ -225,38 +223,62 @@
   padding: 16px;
 }
 
-/* Above HUD (z 200): solid black mask covers HP/XP/menu/fs; cards stay in focus. */
-#game-container .kb-upgrade {
+/* Above HUD (z 200): solid black mask covers HP/XP/menu/fs. */
+#game-container .kb-upgrade,
+#game-container .kb-hint {
   position: absolute;
   inset: 0;
   z-index: 400;
   pointer-events: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
   background: #000;
-  text-align: center;
-  padding: 16px;
   color: var(--neon-ink);
   font-family: var(--font-mono);
   text-rendering: geometricPrecision;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Each stick sits in the center of its half-screen (move | aim). */
+#game-container .kb-upgrade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 16px;
+}
+
+/* Move | rotate pads with a center divider; tap prompt below. */
 #game-container .kb-hint {
-  display: block;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  text-align: center;
+}
+
+#game-container .kb-hint-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: min(720px, 100%);
+  pointer-events: none;
 }
 
 #game-container .kb-hint-row {
-  position: absolute;
-  inset: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  pointer-events: none;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: 100%;
+  gap: 12px;
+}
+
+#game-container .kb-hint-divider {
+  width: 2px;
+  height: 140px;
+  background: var(--neon-ink);
+  opacity: 0.55;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
 }
 
 #game-container .kb-pad-hint {
@@ -295,17 +317,23 @@
   opacity: 0.35;
 }
 
-#game-container .kb-hint-center {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  pointer-events: auto;
+#game-container .kb-hint-tap {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(14px, 2.6vw, 20px);
+  color: var(--neon-lime);
+  text-shadow: 0 0 10px rgba(57, 255, 20, 0.75);
+  animation: kb-hint-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes kb-hint-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
 }
 
 #game-container .kb-hint p,
@@ -315,12 +343,44 @@
   font-size: 16px;
 }
 
+#game-container .kb-over-banner {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(22px, 4.2vw, 36px);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
 #game-container .kb-over h2,
 #game-container .kb-upgrade h2 {
   margin: 0;
   font-family: var(--font-pixel);
   font-size: clamp(14px, 2.4vw, 22px);
   font-weight: 400;
+}
+
+#game-container .kb-stat-kills {
+  color: var(--neon-hot);
+  text-shadow: 0 0 8px rgba(255, 51, 102, 0.45);
+}
+
+#game-container .kb-stat-score {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.45);
+}
+
+#game-container .kb-stat-time {
+  color: var(--neon-yellow);
+  text-shadow: 0 0 8px rgba(255, 229, 102, 0.45);
+}
+
+#game-container .kb-time-unit {
+  font-size: 0.78em;
+  vertical-align: baseline;
+  margin-left: 1px;
+  opacity: 0.9;
+  text-transform: lowercase;
 }
 
 #game-container .kb-over .actions,
@@ -406,4 +466,39 @@
   font-size: 15px;
   line-height: 1.35;
   white-space: pre-line;
+}
+
+#game-container .kb-tool-about {
+  gap: 14px;
+  padding: 24px 20px;
+}
+
+#game-container .kb-about-icon {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent, var(--neon-cyan)) 55%, transparent));
+}
+
+#game-container .kb-about-purpose {
+  margin: 0;
+  color: var(--neon-muted);
+  font-size: 14px;
+}
+
+#game-container .kb-about-power {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--accent, var(--neon-cyan));
+  text-shadow: 0 0 8px color-mix(in srgb, var(--accent, var(--neon-cyan)) 45%, transparent);
+}
+
+#game-container .kb-about-body {
+  margin: 0;
+  max-width: min(560px, 92vw);
+  color: var(--neon-ink);
+  font-size: clamp(15px, 2.4vw, 18px);
+  line-height: 1.45;
+  text-align: center;
 }

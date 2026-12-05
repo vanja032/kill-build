@@ -9,7 +9,7 @@ export const BUG = {
   size: 22,
   color: 0xff3366,
   hp: 2,
-  speed: 155,
+  speed: 142,
   damage: 1,
 } as const;
 

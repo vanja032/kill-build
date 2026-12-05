@@ -16,11 +16,26 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:3000',
         changeOrigin: true,
+        // Keep SSE (/api/booth/events) streaming without buffering.
+        configure: (proxy) => {
+          proxy.on('proxyRes', (proxyRes) => {
+            const type = proxyRes.headers['content-type'];
+            if (typeof type === 'string' && type.includes('text/event-stream')) {
+              proxyRes.headers['cache-control'] = 'no-cache';
+              proxyRes.headers['x-accel-buffering'] = 'no';
+            }
+          });
+        },
       },
     },
     watch: {
       // Windows EBUSY on locked placeholders / static brand SVGs under public/assets.
-      ignored: ['**/.gitkeep', '**/SOURCES.txt', '**/public/assets/upgrades/**'],
+      ignored: [
+        '**/.gitkeep',
+        '**/SOURCES.txt',
+        '**/public/assets/upgrades/**',
+        '**/public/assets/brand/**',
+      ],
     },
   },
   build: {

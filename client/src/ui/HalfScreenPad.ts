@@ -35,7 +35,14 @@ export class HalfScreenPad {
       .setInteractive();
 
     this.hit.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      if (!this.enabled || this.pointerId !== null) {
+      if (!this.enabled) {
+        return;
+      }
+      // Steal/replace a stuck capture after fullscreen / lost ups.
+      if (this.pointerId !== null && this.pointerId !== pointer.id) {
+        this.clearPointer();
+      }
+      if (this.pointerId !== null) {
         return;
       }
       this.pointerId = pointer.id;
@@ -67,13 +74,18 @@ export class HalfScreenPad {
     scene.input.on('gameout', this.onGameOut);
     // Mobile often cancels gestures without a clean pointerup.
     scene.game.canvas.addEventListener('pointercancel', this.onDomCancel);
+    scene.game.canvas.addEventListener('lostpointercapture', this.onDomCancel);
   }
 
   private readonly onGameOut = (): void => {
     this.clearPointer();
   };
 
-  private readonly onDomCancel = (): void => {
+  private readonly onDomCancel = (event: Event): void => {
+    const pe = event as PointerEvent;
+    if (typeof pe.pointerId === 'number' && this.pointerId !== null && pe.pointerId !== this.pointerId) {
+      return;
+    }
     this.clearPointer();
   };
 
@@ -87,11 +99,22 @@ export class HalfScreenPad {
     }
   }
 
+  /** Drop any active finger — call after fullscreen / resize so pads are never stuck. */
+  reset(): void {
+    this.clearPointer();
+  }
+
   layout(centerX: number, centerY: number, halfWidth: number, screenHeight: number): void {
+    this.clearPointer();
     this.hit.setPosition(centerX, centerY);
     this.hit.setSize(halfWidth, screenHeight);
-    if (this.enabled && this.hit.input) {
-      this.hit.setInteractive();
+    // Zone hit area can go stale after scale/fullscreen — force refresh.
+    if (this.enabled) {
+      this.hit.disableInteractive();
+      this.hit.setInteractive(
+        new Phaser.Geom.Rectangle(-halfWidth / 2, -screenHeight / 2, halfWidth, screenHeight),
+        Phaser.Geom.Rectangle.Contains,
+      );
     }
   }
 
@@ -105,6 +128,7 @@ export class HalfScreenPad {
     this.scene.input.off('pointerupoutside', this.onUp);
     this.scene.input.off('gameout', this.onGameOut);
     this.scene.game.canvas.removeEventListener('pointercancel', this.onDomCancel);
+    this.scene.game.canvas.removeEventListener('lostpointercapture', this.onDomCancel);
     this.hit.destroy();
   }
 

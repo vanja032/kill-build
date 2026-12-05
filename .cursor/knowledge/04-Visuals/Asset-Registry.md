@@ -36,6 +36,7 @@ client/public/assets/
 | drone-bullet-sprite | sprite | Junie shot | slot empty | `/assets/sprites/projectiles/drone-bullet.png` |
 | arena-art | sprite | Arena | slot empty | `/assets/arena/` |
 | upgrade-* | svg | Official JetBrains product marks (20 tools) | live | `/assets/upgrades/{product}.svg` |
+| jetbrains-simple | svg | Official JetBrains simple mark (booth badge) | live | `/assets/brand/jetbrains-simple.svg` |
 | screen-bg | image | Menu / win / lose | slot empty | `/assets/backgrounds/` |
 | upgrade-cards | UI | Upgrade scene | DOM cards + 8-bit icons | runtime |
 | enemy-hp-bar | UI | Bug / TechDebt | MVP | `ui/EnemyHealthBar` |

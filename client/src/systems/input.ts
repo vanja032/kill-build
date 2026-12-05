@@ -109,6 +109,12 @@ export class InputSystem {
     this.aimPad.layout(width * 0.75, height * 0.5, halfW, height);
   }
 
+  /** Clear stuck fingers (fullscreen / orientation / lost ups). */
+  resetPointers(): void {
+    this.movePad.reset();
+    this.aimPad.reset();
+  }
+
   /** Disable pads while the controls overlay is up (prevents stealing the dismiss tap). */
   setPadsEnabled(enabled: boolean): void {
     this.movePad.setEnabled(enabled);

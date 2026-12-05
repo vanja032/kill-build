@@ -9,7 +9,7 @@ export const TECH_DEBT = {
   size: 56,
   color: 0x4a5568,
   hp: 8,
-  speed: 75,
+  speed: 70,
   damage: 2,
 } as const;
 

@@ -10,7 +10,7 @@ export class ProductionError implements Enemy {
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp = 4;
   hp = 4;
-  readonly speed = 120;
+  readonly speed = 110;
   readonly damage = 2;
   /** When true, GameScene should apply AoE and remove this enemy. */
   fused = false;

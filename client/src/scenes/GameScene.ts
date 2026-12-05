@@ -29,6 +29,7 @@ import { ensureLandscape } from '../ui/forceLandscape';
 import { FullscreenToggle } from '../ui/FullscreenToggle';
 import { Hud } from '../ui/Hud';
 import { ArenaBackdrop } from '../visuals/ArenaBackdrop';
+import { DamageFlash } from '../visuals/DamageFlash';
 import { KillFx } from '../visuals/KillFx';
 import { applyUpgrade } from '../upgrades/apply';
 import { clionOverdriveEnabled } from '../upgrades/clion';
@@ -82,6 +83,7 @@ export class GameScene extends Phaser.Scene {
   private auraAcc = 0;
   private arena: ArenaBackdrop | undefined;
   private killFx: KillFx | undefined;
+  private damageFlash: DamageFlash | undefined;
   private menuBtn: HTMLButtonElement | undefined;
   private worldW = 2400;
   private worldH = 1400;
@@ -173,12 +175,26 @@ export class GameScene extends Phaser.Scene {
 
     this.scale.on('resize', this.onResize, this);
     this.events.on('resume', this.onSceneResume, this);
+    this.game.events.on('kb-fullscreen-change', this.onFullscreenChange, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.scale.off('resize', this.onResize, this);
       this.events.off('resume', this.onSceneResume, this);
+      this.game.events.off('kb-fullscreen-change', this.onFullscreenChange, this);
       this.shutdownSystems();
     });
   }
+
+  private onFullscreenChange = (): void => {
+    // Defer past browser fullscreen layout so pad hit areas match the new size.
+    window.setTimeout(() => {
+      if (this.ended || !this.inputSystem) {
+        return;
+      }
+      ensureLandscape(this.game);
+      this.inputSystem.layout();
+      this.inputSystem.resetPointers();
+    }, 50);
+  };
 
   private goToMenu(): void {
     if (this.ended) {
@@ -201,7 +217,9 @@ export class GameScene extends Phaser.Scene {
     }
     this.cameras.main.setSize(width, height);
     this.cameras.main.setBounds(0, 0, this.worldW, this.worldH);
+    this.damageFlash?.layout(width, height);
     this.inputSystem?.layout();
+    this.inputSystem?.resetPointers();
     this.hud?.layout(width);
   }
 
@@ -217,6 +235,10 @@ export class GameScene extends Phaser.Scene {
     if (!this.killFx) {
       this.killFx = new KillFx(this);
     }
+    if (!this.damageFlash) {
+      this.damageFlash = new DamageFlash(this);
+    }
+    this.damageFlash.layout(this.scale.width, this.scale.height);
   }
 
   onUpgradePicked(id: UpgradeId): void {
@@ -238,6 +260,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.damageFlash?.update(delta);
     if (this.ended || this.upgrading || this.awaitingControlsHint) {
       return;
     }
@@ -248,7 +271,7 @@ export class GameScene extends Phaser.Scene {
     this.spawn.setDifficulty(this.run.level, this.runElapsedMs);
 
     const dir = this.inputSystem.getMoveVector();
-    this.player.setVelocity(dir.x * this.player.moveSpeed, dir.y * this.player.moveSpeed);
+    this.player.applyMove(dir.x, dir.y, delta);
 
     const aim = this.inputSystem.getAimVector();
     this.player.setFacing(aim.x, aim.y);
@@ -681,6 +704,7 @@ export class GameScene extends Phaser.Scene {
     }
     const result = applyContactHit(this.player.hp, dmg);
     this.player.hp = result.hp;
+    this.damageFlash?.pulse();
   }
 
   private onEnemyContact(enemy: Enemy): void {
@@ -820,6 +844,8 @@ export class GameScene extends Phaser.Scene {
     this.arena = undefined;
     this.killFx?.destroy();
     this.killFx = undefined;
+    this.damageFlash?.destroy();
+    this.damageFlash = undefined;
     this.drone?.destroy();
     this.drone = null;
     for (const a of this.agents) {

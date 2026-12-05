@@ -54,6 +54,33 @@ export class Player {
     physicsBody.setVelocity(vx, vy);
   }
 
+  /**
+   * Ice-like move: accelerate toward stick direction; when released, coast then stop.
+   */
+  applyMove(dirX: number, dirY: number, deltaMs: number): void {
+    const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
+    physicsBody.setMaxVelocity(this.moveSpeed, this.moveSpeed);
+    const dt = Math.max(0, deltaMs) / 1000;
+    const inputLen = Math.hypot(dirX, dirY);
+
+    if (inputLen > 0.05) {
+      const inv = 1 / inputLen;
+      const targetVx = dirX * inv * this.moveSpeed;
+      const targetVy = dirY * inv * this.moveSpeed;
+      const blend = 1 - Math.exp(-PLAYER.accel * dt);
+      physicsBody.velocity.x += (targetVx - physicsBody.velocity.x) * blend;
+      physicsBody.velocity.y += (targetVy - physicsBody.velocity.y) * blend;
+      return;
+    }
+
+    const damp = Math.exp(-PLAYER.friction * dt);
+    physicsBody.velocity.x *= damp;
+    physicsBody.velocity.y *= damp;
+    if (Math.hypot(physicsBody.velocity.x, physicsBody.velocity.y) < 10) {
+      physicsBody.setVelocity(0, 0);
+    }
+  }
+
   getVelocity(): { x: number; y: number } {
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
     return { x: physicsBody.velocity.x, y: physicsBody.velocity.y };

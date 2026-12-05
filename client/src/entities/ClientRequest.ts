@@ -10,7 +10,7 @@ export class ClientRequest implements Enemy {
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp = 3;
   hp = 3;
-  readonly speed = 185;
+  readonly speed = 170;
   readonly damage = 1;
   private heading: number;
   private untilSwitch = 0;

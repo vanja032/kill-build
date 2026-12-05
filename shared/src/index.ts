@@ -63,11 +63,25 @@ export interface TopScoreEntry {
   saved: boolean;
 }
 
+/** Run row for booth displays (wins list / graveyard). */
+export interface RecentRunEntry {
+  id: number;
+  nickname: string;
+  score: number;
+}
+
+/** @deprecated Use RecentRunEntry — kept alias for clarity in booth code. */
+export type FailedRunEntry = RecentRunEntry;
+
 /** Body for GET /api/stats. */
 export interface StatsResponse {
   totalSaved: number;
   highScore: HighScore | null;
   top10: TopScoreEntry[];
+  /** Newest successful runs first — booth main screen “last 10 winners”. */
+  recentSaved: RecentRunEntry[];
+  /** Newest failed runs first — booth host animates these as dead players. */
+  recentFailed: RecentRunEntry[];
 }
 
 export interface ApiError {

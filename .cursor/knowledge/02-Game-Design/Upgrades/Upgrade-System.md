@@ -4,7 +4,7 @@ tags: [design, upgrades]
 
 # Upgrade System
 
-On level-up (see [[Progression]]), the game pauses and offers **up to 3 cards**. Player picks **1**. Each card unlocks a **unique power** once per run.
+On level-up (see [[Progression]]), the game pauses and offers **up to 3 cards**. Player picks **1**. Each card unlocks a **unique power** once per run. After the pick, a black **tool about** panel shows a longer JetBrains product description; **OK** resumes play.
 
 Implemented: config-driven defs in `client/src/upgrades/defs.ts`, eligibility in `pool.ts`, derive in `powers.ts`, apply in `apply.ts`, cards in `UpgradeScene`. Draft tunables in `UPGRADES` / `PROGRESSION` ([[Decision-Log|D-008]], [[Decision-Log|D-022]]).
 

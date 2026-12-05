@@ -22,11 +22,15 @@ export const GAME = {
 /** Draft values — not final balance. */
 export const PLAYER = {
   maxHp: 5,
-  moveSpeed: 280,
+  moveSpeed: 262,
   damage: 1,
-  fireRateMs: 280,
+  fireRateMs: 305,
   size: 36,
   color: 0x00f0ff,
+  /** How quickly velocity approaches the stick target (higher = less ice). */
+  accel: 9.5,
+  /** Coast friction when stick released (lower = longer slide). */
+  friction: 2.6,
 } as const;
 
 export const PROGRESSION = {
@@ -56,13 +60,13 @@ export const TOUCH = {
 
 /** Draft spawn / difficulty curve — scale by player level + elapsed time. */
 export const SPAWN = {
-  baseIntervalMs: 900,
-  minIntervalMs: 340,
+  baseIntervalMs: 1025,
+  minIntervalMs: 380,
   /** Interval shrink per player level. */
-  intervalPerLevelMs: 70,
+  intervalPerLevelMs: 62,
   /** Extra shrink per elapsed minute. */
-  intervalPerMinuteMs: 90,
-  maxLive: 56,
+  intervalPerMinuteMs: 80,
+  maxLive: 52,
   seedBugs: 5,
   seedTechDebt: 2,
 } as const;

@@ -20,7 +20,7 @@ export class MemoryLeak implements Enemy {
     this.scene = scene;
     this.maxHp = 3;
     this.hp = 3;
-    this.speed = 100;
+    this.speed = 92;
     this.body = scene.add.rectangle(x, y, 28, 28, 0x7c3aed);
     this.body.setStrokeStyle(2, 0xc4b5fd, 0.9);
     scene.physics.add.existing(this.body);
@@ -58,7 +58,7 @@ export class MemoryLeak implements Enemy {
     body.setSize(next, next);
     this.maxHp += 1;
     this.hp += 1;
-    this.speed = Math.min(160, this.speed + 8);
+    this.speed = Math.min(147, this.speed + 7);
     this.healthBar.destroy();
     this.healthBar = new EnemyHealthBar(this.scene, next);
     this.syncHealthBar();

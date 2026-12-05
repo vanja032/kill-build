@@ -18,7 +18,7 @@ tags: [visuals, ui]
 
 | Surface | Who | Content |
 |---------|-----|---------|
-| **Booth host** (`/booth`) | Laptop / big screen | Brand, large QR, play URL, live stats — **not** the Phaser game |
+| **Booth host** (`/booth`) | Laptop / big screen | Clean JetBrains badge; join panel (steps + QR); live stats + last 10 winners; up to **200** failed pilots fall in realtime (SSE) — **not** the Phaser game |
 | **Player game** (`/`) | Phones | Phaser Menu / Game / Upgrade / GameOver |
 
 ## Player overlay flows
@@ -27,7 +27,7 @@ tags: [visuals, ui]
 |--------|---------|
 | Menu | Title + stats on canvas; **DOM** nickname + large Start stacked at bottom (not behind input) |
 | Upgrade | Responsive 3 cards (fit short landscape); Junie blurb/title depends on stack; pause world; large tap targets; Lv N/3 |
-| Game Over | `DEADLINE SAVED` / `BUILD FAILED`, score; auto-save with Menu nickname → `POST /api/runs`; **stop self** before Play Again / Menu |
+| Game Over | Big banner `CONGRATS` / `EXCEPTION` above `DEADLINE SAVED` / `BUILD FAILED`; score; auto-save; Play Again / Menu; time unit uses small `s` |
 
 ## Mobile first
 
@@ -48,7 +48,9 @@ tags: [visuals, ui]
 - Player chrome (menu title, HUD, controls hint, upgrade cards, game over, MENU) is **HTML above the canvas** (`ui/overlay.css`), so text stays sharp. The arena, player, and enemies stay on the Phaser canvas (`z-index: 1`; chrome ≥ 100).
 - Upgrade cards use official JetBrains SVG marks.
 - Each upgrade card shows a short **tool purpose** line above the box (what the JetBrains product is for), then product name + power + effect inside the box.
+- After a pick, a full-screen black **tool about** panel shows a longer product description + **OK** before the run resumes.
 - Upgrade / start-hint / game-over overlays use a **100% black** mask (`#000`). Upgrade (z 400) sits above HUD chrome (z 200) so HP/XP/MENU/FS vanish and only the pick UI stays in focus.
+- First-run controls hint (z 400, solid black over HUD): left/right pad labels, vertical divider between pads, **TAP TO CONTINUE** below; paused until tap.
 - In-game MENU uses `click` + deferred Menu + NicknameInput arm delay so the same gesture cannot auto-press START RUN.
 - In-run chrome row: **hamburger MENU | HP | center | XP | fullscreen** — icons flank the bars, no overlap.
 - Pixel + mono fonts; cyan/magenta/lime accents on void black.

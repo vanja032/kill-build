@@ -75,12 +75,13 @@ function patchScaleTransforms(game: Phaser.Game): void {
   const origX = scale.transformX.bind(scale);
   const origY = scale.transformY.bind(scale);
 
+  // Phaser calls transformX then transformY for the same event; keep a paired sample.
   scale.transformX = (pageX: number) => {
     lastPageX = pageX;
     if (!getGameHost().classList.contains(CLASS)) {
       return origX(pageX);
     }
-    return mapViewportToGame(lastPageX, lastPageY).x;
+    return mapViewportToGame(pageX, lastPageY).x;
   };
 
   scale.transformY = (pageY: number) => {
@@ -88,7 +89,7 @@ function patchScaleTransforms(game: Phaser.Game): void {
     if (!getGameHost().classList.contains(CLASS)) {
       return origY(pageY);
     }
-    return mapViewportToGame(lastPageX, lastPageY).y;
+    return mapViewportToGame(lastPageX, pageY).y;
   };
 }
 

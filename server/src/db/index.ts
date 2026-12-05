@@ -73,3 +73,34 @@ export function getTop10(): Array<{ nickname: string; score: number; saved: bool
     saved: r.saved === 1,
   }));
 }
+
+function getRecentBySaved(
+  saved: boolean,
+  limit: number,
+): Array<{ id: number; nickname: string; score: number }> {
+  const rows = db
+    .prepare(
+      `SELECT id, nickname, score FROM runs
+       WHERE saved = ?
+       ORDER BY id DESC
+       LIMIT ?`,
+    )
+    .all(saved ? 1 : 0, limit) as Array<{ id: number; nickname: string; score: number }>;
+  return rows.map((r) => ({
+    id: Number(r.id),
+    nickname: r.nickname,
+    score: r.score,
+  }));
+}
+
+/** Newest wins for the booth “last winners” list. */
+export function getRecentSaved(limit = 10): Array<{ id: number; nickname: string; score: number }> {
+  return getRecentBySaved(true, limit);
+}
+
+/** Newest failed runs for the booth graveyard (saved = 0). */
+export function getRecentFailed(
+  limit = 200,
+): Array<{ id: number; nickname: string; score: number }> {
+  return getRecentBySaved(false, limit);
+}

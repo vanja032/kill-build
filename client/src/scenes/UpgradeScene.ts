@@ -7,7 +7,7 @@ import { NEON } from '../config/theme';
 import type { RunState } from '../systems/runState';
 import { getGameHost } from '../ui/domHost';
 import { ensureLandscape } from '../ui/forceLandscape';
-import { upgradeCardsForRun } from '../upgrades/catalog';
+import { productAboutForUpgrade, upgradeCardsForRun } from '../upgrades/catalog';
 
 export interface UpgradeSceneData {
   run: RunState;
@@ -99,7 +99,7 @@ export class UpgradeScene extends Phaser.Scene {
       blurb.textContent = card.blurb;
       button.append(icon, title, power, blurb);
       button.addEventListener('click', () => {
-        this.pick(card.id);
+        this.onCardPicked(card.id);
       });
       wrap.append(purpose, button);
       row.append(wrap);
@@ -110,11 +110,66 @@ export class UpgradeScene extends Phaser.Scene {
     getGameHost().appendChild(root);
   }
 
-  private pick(id: UpgradeId): void {
+  private onCardPicked(id: UpgradeId): void {
     if (this.picked) {
       return;
     }
     this.picked = true;
+    this.showToolAbout(id);
+  }
+
+  private showToolAbout(id: UpgradeId): void {
+    const info = productAboutForUpgrade(id);
+    this.panel?.remove();
+
+    const root = document.createElement('div');
+    root.className = 'kb-upgrade kb-tool-about';
+    const accent = info
+      ? `#${info.accent.toString(16).padStart(6, '0')}`
+      : NEON.cyan;
+
+    if (info) {
+      root.style.setProperty('--accent', accent);
+      const icon = document.createElement('img');
+      icon.className = 'kb-about-icon';
+      icon.src = info.icon;
+      icon.alt = info.productLabel;
+      icon.width = 64;
+      icon.height = 64;
+      icon.decoding = 'async';
+      icon.draggable = false;
+      const title = document.createElement('h2');
+      title.textContent = info.productLabel.toUpperCase();
+      title.style.color = accent;
+      const purpose = document.createElement('p');
+      purpose.className = 'kb-about-purpose';
+      purpose.textContent = info.toolPurpose;
+      const power = document.createElement('p');
+      power.className = 'kb-about-power';
+      power.textContent = `Unlocked: ${info.powerTitle}`;
+      const about = document.createElement('p');
+      about.className = 'kb-about-body';
+      about.textContent = info.about;
+      root.append(icon, title, purpose, power, about);
+    } else {
+      const fallback = document.createElement('p');
+      fallback.className = 'kb-about-body';
+      fallback.textContent = 'Upgrade acquired.';
+      root.append(fallback);
+    }
+
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'kb-btn kb-btn-lime';
+    ok.textContent = 'OK';
+    ok.addEventListener('click', () => this.confirmPick(id));
+    root.append(ok);
+
+    this.panel = root;
+    getGameHost().appendChild(root);
+  }
+
+  private confirmPick(id: UpgradeId): void {
     const game = this.scene.get('Game') as Phaser.Scene & {
       onUpgradePicked?: (upgradeId: UpgradeId) => void;
     };
@@ -122,12 +177,14 @@ export class UpgradeScene extends Phaser.Scene {
       game.onUpgradePicked(id);
     }
     this.panel?.remove();
+    this.panel = undefined;
     this.scene.stop('Upgrade');
     this.scene.resume('Game');
   }
 
   private closeWithoutPick(): void {
     this.panel?.remove();
+    this.panel = undefined;
     this.scene.stop('Upgrade');
     this.scene.resume('Game');
   }
