@@ -1,5 +1,6 @@
 /**
  * FullscreenToggle — compact neon icon control for Fullscreen API.
+ * Pass a HUD slot as `parent` in-run; omit for absolute corner on Menu.
  */
 import type Phaser from 'phaser';
 import { getGameHost } from './domHost';
@@ -14,38 +15,20 @@ const ICON_EXIT = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18
 export class FullscreenToggle {
   private readonly root: HTMLButtonElement;
   private readonly onChange: () => void;
+  private readonly floating: boolean;
 
   constructor(private readonly game: Phaser.Game, parent?: HTMLElement) {
     const host = parent ?? getGameHost();
+    this.floating = !parent;
     this.root = document.createElement('button');
     this.root.type = 'button';
-    this.root.style.cssText = [
-      'position:absolute',
-      'top:max(8px, env(safe-area-inset-top, 0px))',
-      'right:max(8px, env(safe-area-inset-right, 0px))',
-      'z-index:60',
-      'width:36px',
-      'height:36px',
-      'padding:0',
-      'display:grid',
-      'place-items:center',
-      'color:#00f0ff',
-      'background:#0a1020',
-      'border:2px solid #00f0ff',
-      'border-radius:0',
-      'cursor:pointer',
-      'touch-action:manipulation',
-      '-webkit-tap-highlight-color:transparent',
-      'pointer-events:auto',
-      'box-shadow:0 0 10px rgba(0,240,255,0.4)',
-      'line-height:0',
-    ].join(';');
+    this.root.className = this.floating ? 'kb-fs-btn kb-fs-btn-float' : 'kb-hud-icon-btn';
 
     this.onChange = () => this.syncIcon();
     this.syncIcon();
 
-    this.root.addEventListener('click', (e) => {
-      e.preventDefault();
+    // pointerdown (not click): more reliable over the Phaser canvas on mobile.
+    this.root.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
       void this.toggle();
     });
@@ -86,15 +69,19 @@ export class FullscreenToggle {
         }
       } else {
         void requestLandscapeLock();
-        this.game.scale.startFullscreen();
-        if (!this.game.scale.isFullscreen) {
-          const el = document.documentElement as HTMLElement & {
-            webkitRequestFullscreen?: () => void;
-          };
-          if (el.requestFullscreen) {
-            await el.requestFullscreen();
+        const target = getGameHost() as HTMLElement & {
+          webkitRequestFullscreen?: () => void;
+        };
+        try {
+          this.game.scale.startFullscreen();
+        } catch {
+          /* fall through */
+        }
+        if (!this.isFullscreen()) {
+          if (target.requestFullscreen) {
+            await target.requestFullscreen();
           } else {
-            el.webkitRequestFullscreen?.();
+            target.webkitRequestFullscreen?.();
           }
         }
       }

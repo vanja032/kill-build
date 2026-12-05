@@ -6,6 +6,112 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Tool purpose + Air/ACP upgrade copy
+
+- What shipped: Short product purpose above each upgrade box; Air chain retitled Coding Agent → ACP Connect → Parallel Agents (same `airAgents` effects).
+- Notes touched: [[Upgrade-System]], [[UI-UX]], this log.
+
+## 2026-12-05 — Backdrop FX, kill bursts, upgrade mask
+
+- What shipped: Richer `ArenaBackdrop` (streaks, hubs, pulse rings, dual scans); `KillFx` bursts on all kill paths; upgrade overlay z-400 semi-black mask above HUD.
+- Notes touched: [[Art-Direction]], [[UI-UX]], this log.
+
+## 2026-12-05 — Animated arena backdrop
+
+- What shipped: `ArenaBackdrop` — scrolling neon grid, drift blooms, data motes, scan line, corner ticks behind gameplay.
+- Notes touched: [[Art-Direction]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Sequential upgrades + enemy diversity
+
+- What shipped: Unique-power upgrade DAG (20 JetBrains products × 3 steps) with official product SVG icons; RunState.acquired; faster level pacing; progressive enemy types; spawn scaling by level/time.
+- Notes touched: [[Upgrade-System]], [[Progression]], [[Decision-Log]], [[Asset-Registry]], this log.
+- Still open: Q-001–Q-003 (draft balance).
+
+## 2026-12-05 — Controls hint sticks centered in halves
+
+- What shipped: LEFT MOVE / RIGHT AIM joystick graphics sit in the center of each half-screen; START stays in the middle.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Fix MENU / fullscreen + keep official icons
+
+- What shipped: Removed pixel upgrade backups. Official IDEA/CLion/Junie SVGs stay. In-game MENU/fullscreen sit above the canvas; MENU no longer ghost-clicks START RUN (click + arm delay).
+- Notes touched: [[Asset-Registry]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Try official JetBrains upgrade icons
+
+- What shipped: Active cards use official IDEA / CLion / Junie SVG marks from JetBrains brand storage.
+- Notes touched: [[Asset-Registry]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — CC0 upgrade icons from OpenGameArt
+
+- What shipped: Replaced generated tiles with CC0 net icons — IDEA lightbulb (intentions), CLion RAM module (performance), Junie pixel robot (companion). Sources listed in `public/assets/upgrades/SOURCES.txt`.
+- Notes touched: [[Asset-Registry]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — 8-bit JetBrains upgrade icons
+
+- What shipped: Live `idea.png` / `clion.png` / `junie.png` under `public/assets/upgrades/`. Upgrade cards show pixel icons. Catalog exposes `icon` paths.
+- Notes touched: [[Asset-Registry]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — UI is HTML over the canvas
+
+- What shipped: Menu title, HUD, controls hint, upgrade cards, game-over panel, and the in-game MENU button are DOM inside `#game-container`. Arena and sprites stay on the Phaser canvas.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Neon button clicks follow the screen
+
+- What shipped: `NeonButton` hit testing is on the scroll-fixed container. In-game START and MENU receive taps after the camera moves. Checked in the running game.
+- Notes touched: this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Neon buttons and clearer labels
+
+- What shipped: Shared `NeonButton` for in-game MENU, controls START, and game-over actions. Menu DOM button reads START RUN. HUD center bar is labeled DEADLINE. Game-over stats use PILOT / KILLS / SCORE / TIME.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Bullet flight animation
+
+- What shipped: Player and Junie shots play an 8-frame loop from `public/assets/sprites/projectiles/bullet/`. Nearest-neighbor filter; sprite still rotates with velocity.
+- Notes touched: [[Asset-Registry]], [[Art-Direction]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Junie orbit cube deals contact damage
+
+- What shipped: The orbiting Junie cube damages enemies it overlaps (draft cooldown in `UPGRADES.junie`). Shooting still starts at stack 2.
+- Notes touched: [[Junie]], [[Combat]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — QR URL follows the open booth page
+
+- What shipped: Booth page sends `window.location.origin` to `GET /api/booth`. QR and the URL under it use that host and port. Localhost is rewritten to the LAN address on the same port.
+- Notes touched: [[API]], [[Local-Deployment]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Bullet sprite
+
+- What shipped: Copied `bullet.png` (16×16 cyan shot) into `client/public/assets/sprites/projectiles/`. `Bullet` is an image with nearest-neighbor filter; it still rotates along velocity. Player and Junie shots share it.
+- Notes touched: [[Asset-Registry]], [[Art-Direction]], this log.
+- Still open: Q-001–Q-003. Other sprite slots are still empty.
+
+## 2026-12-05 — Vite watch ignore for asset placeholders
+
+- What shipped: `client/vite.config.ts` ignores `**/.gitkeep` so the dev server does not crash with Windows `EBUSY` on empty asset slots.
+- Notes touched: this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Public asset folder layout
+
+- What shipped: `client/public/assets/` tree (sprites, arena, upgrades, backgrounds, audio, fonts, ui) plus typed paths in `client/src/config/assets.ts`. PNG slots are empty; rectangles stay the live art.
+- Notes touched: [[Asset-Registry]], [[Art-Direction]], this log.
+- Still open: Q-001–Q-003. Drop real files into the slots before loading them in Phaser.
+
 ## 2026-12-05 — Booth polish: Junie arming, stable visuals, upgrade fit
 
 - What shipped: Player hull+nose in one Container; Junie drone parented to player (no orbit jitter). Junie Lv1 = orbit only; Lv2+ = shoot (`Junie Armed` card). Responsive UpgradeScene (no phone overflow). Menu/GameOver scene-reuse teardown; MENU/`ended` gate. Cyan-only light grid; bullets inherit velocity. Neon booth MVP UX otherwise complete (force landscape, half pads, camera-follow arena, `/booth` QR).

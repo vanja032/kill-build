@@ -1,64 +1,97 @@
 /**
- * catalog — product card copy for UpgradeScene (booth education).
- * Junie blurbs depend on stack: first pick = companion, later = arm/DPS.
+ * catalog — upgrade cards from eligible unique powers (booth education).
  */
-import type { UpgradeId } from '@kill-build/shared';
+import type { ProductId } from '@kill-build/shared';
+import { ASSETS } from '../config/assets';
 import type { RunState } from '../systems/runState';
+import { pickUpgradeChoices } from './pool';
+import type { UpgradeDef } from './types';
+
+/** Display names for card titles (official product branding). */
+const PRODUCT_LABELS: Record<ProductId, string> = {
+  idea: 'IntelliJ IDEA',
+  clion: 'CLion',
+  junie: 'Junie',
+  air: 'Air',
+  pycharm: 'PyCharm',
+  webstorm: 'WebStorm',
+  rider: 'Rider',
+  datagrip: 'DataGrip',
+  goland: 'GoLand',
+  rustrover: 'RustRover',
+  phpstorm: 'PhpStorm',
+  rubymine: 'RubyMine',
+  teamcity: 'TeamCity',
+  youtrack: 'YouTrack',
+  qodana: 'Qodana',
+  resharper: 'ReSharper',
+  dotmemory: 'dotMemory',
+  dottrace: 'dotTrace',
+  dotcover: 'dotCover',
+  toolbox: 'Toolbox',
+};
+
+/** Few-word “what this tool is for” shown above each upgrade box. */
+const PRODUCT_PURPOSE: Record<ProductId, string> = {
+  idea: 'Java & Kotlin IDE',
+  clion: 'C and C++ IDE',
+  junie: 'JetBrains coding agent',
+  air: 'Agentic coding workspace',
+  pycharm: 'Python IDE',
+  webstorm: 'JavaScript & TypeScript IDE',
+  rider: '.NET IDE',
+  datagrip: 'Database IDE',
+  goland: 'Go IDE',
+  rustrover: 'Rust IDE',
+  phpstorm: 'PHP IDE',
+  rubymine: 'Ruby IDE',
+  teamcity: 'CI/CD server',
+  youtrack: 'Issue tracker',
+  qodana: 'Code quality platform',
+  resharper: '.NET code analysis',
+  dotmemory: '.NET memory profiler',
+  dottrace: '.NET performance profiler',
+  dotcover: '.NET code coverage',
+  toolbox: 'JetBrains app manager',
+};
 
 export interface UpgradeCardInfo {
-  id: UpgradeId;
-  title: string;
+  id: string;
+  /** Tool name — main card title. */
+  productLabel: string;
+  /** Short real-world purpose above the upgrade box. */
+  toolPurpose: string;
+  /** Power name — subtitle under the tool. */
+  powerTitle: string;
+  /** Short effect line for the card body. */
   blurb: string;
   accent: number;
+  icon: string;
+  product: ProductId;
 }
 
-const IDEA: UpgradeCardInfo = {
-  id: 'idea',
-  title: 'IntelliJ IDEA',
-  blurb: 'Smart Java & Kotlin IDE\nBullets pierce extra enemies',
-  accent: 0xff9f1c,
-};
-
-const CLION: UpgradeCardInfo = {
-  id: 'clion',
-  title: 'CLion',
-  blurb: 'C/C++ IDE built for performance\n+ Fire rate & move speed',
-  accent: 0x00f0ff,
-};
-
-function junieCard(stack: number): UpgradeCardInfo {
-  if (stack <= 0) {
-    return {
-      id: 'junie',
-      title: 'Junie',
-      blurb: 'JetBrains AI coding agent\nOrbiting companion (no guns yet)',
-      accent: 0xff2bd6,
-    };
+function effectLine(def: UpgradeDef): string {
+  const lines = def.blurb.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length >= 2) {
+    return lines.slice(1).join('\n');
   }
-  if (stack === 1) {
-    return {
-      id: 'junie',
-      title: 'Junie Armed',
-      blurb: 'Arm your Junie companion\nDrone starts auto-shooting',
-      accent: 0xff2bd6,
-    };
-  }
+  return def.blurb;
+}
+
+function toCard(def: UpgradeDef): UpgradeCardInfo {
   return {
-    id: 'junie',
-    title: 'Junie',
-    blurb: 'Upgrade drone firepower\nFaster companion shots',
-    accent: 0xff2bd6,
+    id: def.id,
+    productLabel: PRODUCT_LABELS[def.product] ?? def.product,
+    toolPurpose: PRODUCT_PURPOSE[def.product] ?? '',
+    powerTitle: def.title,
+    blurb: effectLine(def),
+    accent: def.accent,
+    icon: ASSETS.upgrades[def.icon],
+    product: def.product,
   };
 }
 
-/** Three cards for this run — Junie copy / title changes with stack. */
+/** Up to 3 eligible unique powers for this run. */
 export function upgradeCardsForRun(run: RunState): UpgradeCardInfo[] {
-  return [IDEA, CLION, junieCard(run.upgrades.junie)];
+  return pickUpgradeChoices(run.acquired, 3).map(toCard);
 }
-
-/** @deprecated Prefer {@link upgradeCardsForRun} — static snapshot for docs/tests. */
-export const UPGRADE_CARDS: readonly UpgradeCardInfo[] = [
-  IDEA,
-  CLION,
-  junieCard(0),
-] as const;

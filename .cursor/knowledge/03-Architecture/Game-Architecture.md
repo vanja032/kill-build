@@ -18,6 +18,7 @@ Rules: [[Coding-Standards]]. One file, one job. No second copy of a scene, entit
 client/
 ├── index.html           # player Phaser game
 ├── booth.html           # laptop / big-screen host UI (QR)
+├── public/assets/       # sprite slots (see [[Asset-Registry]]); Vite serves `/assets/`
 ├── vite.config.ts       # MPA: main + booth
 └── src/
     ├── main.ts          # player boot
@@ -28,7 +29,7 @@ client/
     ├── entities/        # Player, Bullet, Bug, TechDebt, JunieDrone
     ├── systems/         # input, spawning, combat, deadline
     ├── upgrades/        # catalog, apply, idea, clion, junie
-    ├── config/          # constants, theme, display
+    ├── config/          # constants, theme, display, asset paths
     └── ui/              # HUD, HalfScreenPad, ControlsHint, forceLandscape, NicknameInput, FullscreenToggle
 ```
 

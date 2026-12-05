@@ -4,18 +4,45 @@ tags: [design, upgrades]
 
 # Upgrade System
 
-On level-up (see [[Progression]]), the game pauses and offers **3 cards**. Player picks **1**. Each upgrade stacks to **level 3**.
+On level-up (see [[Progression]]), the game pauses and offers **up to 3 cards**. Player picks **1**. Each card unlocks a **unique power** once per run.
 
-Implemented: `UpgradeScene` + `client/src/upgrades/{catalog,apply,idea,clion,junie}.ts`. Draft tunables in `UPGRADES` ([[Decision-Log|D-008]]).
+Implemented: config-driven defs in `client/src/upgrades/defs.ts`, eligibility in `pool.ts`, derive in `powers.ts`, apply in `apply.ts`, cards in `UpgradeScene`. Draft tunables in `UPGRADES` / `PROGRESSION` ([[Decision-Log|D-008]], [[Decision-Log|D-022]]).
 
-| Card | Effect | Product line on card |
-|------|--------|----------------------|
-| [[IntelliJ-IDEA]] | Bullets pierce / chain to an extra enemy | Smart Java & Kotlin IDE |
-| [[CLion]] | + Fire rate & move speed | C/C++ IDE built for performance |
-| [[Junie]] | **Lv1** orbit companion (no guns). **Lv2+** arms shooting / DPS. Card title/blurb from `upgradeCardsForRun(run)` | JetBrains AI coding agent |
+## Rules
 
-Upgrade UI: responsive 3-card layout (`UpgradeScene`) fits short landscape phones; hit areas refresh on resize.
+- Each upgrade id can be selected **once** per run
+- Already acquired ids never appear again
+- Advanced steps require their prerequisite id
+- A product returns only with its **next** unique power
+- Completed chains drop out of the pool
+- Fewer than 3 eligible cards → show what remains (or CONTINUE if none)
+- All unlocked powers stay active for the run
 
-Stretch products (backlog): PyCharm, WebStorm, TeamCity, DataGrip, Air.
+## Products (3-step chains)
+
+Official JetBrains SVG icons under `/assets/upgrades/{product}.svg`.
+
+| Product | Theme |
+|---------|--------|
+| IntelliJ IDEA | Pierce → chain → smart target |
+| CLion | Fire rate → move → overdrive |
+| Junie | Orbit → shoot → multi-target |
+| Air | Coding Agent → ACP Connect → Parallel Agents (1 → 2 → 4 agents; same combat effect) |
+| PyCharm | Poison DoT |
+| WebStorm | Electric aura |
+| Rider | Crit chance / damage |
+| DataGrip | Deadline fill per kill |
+| GoLand | Parallel projectiles |
+| RustRover | Damage reduction |
+| PhpStorm | Rapid bursts |
+| RubyMine | Explosive hits |
+| TeamCity | Periodic AoE pulses |
+| YouTrack | Priority mark |
+| Qodana | Weaken nearby |
+| ReSharper | Base damage |
+| dotMemory | Regen |
+| dotTrace | Cooldown reduction |
+| dotCover | Multidirectional fire |
+| Toolbox | Heal + shield |
 
 New upgrades → [[Upgrade-Template|Upgrade Template]].

@@ -13,7 +13,7 @@ tags: [design, combat]
 - Upgrade modifiers (live MVP-5):
   - [[IntelliJ-IDEA|IntelliJ IDEA]] — `pierceLeft` on player bullets (= stack); bullet skips already-hit targets
   - [[CLion]] — fire rate & move speed from stack vs base `PLAYER`
-  - [[Junie]] — orbit companion from Lv1; **shoots** nearest enemy from Lv2+
+  - [[Junie]] — orbit companion from Lv1 and damages enemies it touches; **shoots** nearest enemy from Lv2+
 
 ## Enemy offense
 

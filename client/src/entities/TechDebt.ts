@@ -3,17 +3,18 @@
  */
 import Phaser from 'phaser';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
+import type { Enemy } from './Enemy';
 
 export const TECH_DEBT = {
   size: 56,
   color: 0x4a5568,
-  /** Draft until balance lock. */
-  hp: 5,
-  speed: 70,
+  hp: 8,
+  speed: 75,
   damage: 2,
 } as const;
 
-export class TechDebt {
+export class TechDebt implements Enemy {
+  readonly kind = 'techDebt' as const;
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp: number;
   hp: number;
@@ -53,7 +54,6 @@ export class TechDebt {
     this.setVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
   }
 
-  /** Keep the floating HP bar glued above the cube. */
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
   }

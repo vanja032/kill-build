@@ -13,7 +13,7 @@ tags: [design, upgrade, product]
 
 | Stack | Effect | Card title / copy |
 |-------|--------|-------------------|
-| 1 | Orbiting companion **only** (no guns) | Junie — Orbiting companion (no guns yet) |
+| 1 | Orbiting companion damages enemies it touches | Junie — Orbiting companion damages on touch |
 | 2 | Arms the drone — auto-shoots nearest enemy | **Junie Armed** — only meaningful once stack ≥ 1 |
 | 3 | Faster drone fire rate | Junie — Upgrade drone firepower |
 

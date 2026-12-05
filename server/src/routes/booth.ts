@@ -4,15 +4,15 @@
 import { Router } from 'express';
 import QRCode from 'qrcode';
 import type { BoothInfo } from '@kill-build/shared';
-import { listLanUrls } from '../booth/lanUrls.js';
+import { boothTargetFromOrigin } from '../booth/lanUrls.js';
 
 export const boothRouter = Router();
 
-boothRouter.get('/booth', async (_req, res) => {
+boothRouter.get('/booth', async (req, res) => {
   try {
-    const port = Number(process.env.PORT ?? 3000);
-    const urls = listLanUrls(port);
-    const primaryUrl = urls[0] ?? `http://127.0.0.1:${port}`;
+    const fallbackPort = Number(process.env.PORT ?? 3000);
+    const requested = typeof req.query.origin === 'string' ? req.query.origin : undefined;
+    const { port, primaryUrl, urls } = boothTargetFromOrigin(requested, fallbackPort);
     const qrDataUrl = await QRCode.toDataURL(primaryUrl, {
       errorCorrectionLevel: 'M',
       margin: 2,

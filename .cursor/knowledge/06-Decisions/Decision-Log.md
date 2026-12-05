@@ -6,6 +6,15 @@ tags: [decisions, adr]
 
 Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 
+## D-022 — Sequential unique powers (no stacks)
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** Stacking the same product three times felt repetitive; booth wants meaningful build variety across JetBrains tools.
+- **Decision:** Each upgrade is a **unique power id** with prerequisites. No per-product 0–3 stacks. Cards use **official JetBrains product SVG icons**. Eligible pool filters acquired + unmet prereqs; up to 3 cards. Supersedes stack behavior from [[Decision-Log|D-021]] (Junie still unlocks orbit → shoot → multi as three unique ids).
+- **Why:** Unique builds, clearer booth education, room for 20 product lines.
+- **Consequences:** [[Upgrade-System]], [[Progression]], [[Gameplay-Data]], `defs.ts` / `pool.ts` / `powers.ts`.
+
 ## D-021 — Junie Lv1 companion, Lv2+ armed
 
 - **Date:** 2026-12-05

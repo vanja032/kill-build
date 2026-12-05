@@ -2,6 +2,7 @@
  * Client boot — force landscape host class, fonts, then Phaser (whole flow horizontal).
  */
 import { createGame } from './game/createGame';
+import './ui/overlay.css';
 import { applyHostLandscapeClass, installForceLandscape } from './ui/forceLandscape';
 
 async function boot(): Promise<void> {

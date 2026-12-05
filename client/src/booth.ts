@@ -11,7 +11,8 @@ async function loadBooth(): Promise<void> {
   }
 
   try {
-    const res = await fetch('/api/booth');
+    const origin = encodeURIComponent(window.location.origin);
+    const res = await fetch(`/api/booth?origin=${origin}`);
     if (!res.ok) {
       throw new Error(`booth ${res.status}`);
     }

@@ -4,7 +4,8 @@
  */
 import Phaser from 'phaser';
 import { fetchStats } from '../api/client';
-import { NEON, neonMono, neonPixel, paintNeonBackdrop } from '../config/theme';
+import { NEON, paintNeonBackdrop } from '../config/theme';
+import { getGameHost } from '../ui/domHost';
 import { FullscreenToggle } from '../ui/FullscreenToggle';
 import { ensureLandscape, requestLandscapeLock } from '../ui/forceLandscape';
 import { NicknameInput } from '../ui/NicknameInput';
@@ -13,9 +14,7 @@ export class MenuScene extends Phaser.Scene {
   private nickname: NicknameInput | undefined;
   private fullscreen: FullscreenToggle | undefined;
   private backdrop: Phaser.GameObjects.Container | undefined;
-  private title: Phaser.GameObjects.Text | undefined;
-  private tagline: Phaser.GameObjects.Text | undefined;
-  private statsText: Phaser.GameObjects.Text | undefined;
+  private chrome: HTMLElement | undefined;
 
   constructor() {
     super('Menu');
@@ -63,47 +62,24 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private layout(): void {
-    const { width, height } = this.scale;
     this.backdrop?.destroy(true);
     this.backdrop = paintNeonBackdrop(this, { frameColor: 0x00f0ff, framePad: 2 });
 
-    const titlePx = Math.max(18, Math.min(34, Math.floor(width / 16)));
-    const tagPx = Math.max(14, Math.min(20, Math.floor(width / 42)));
-    const statsPx = Math.max(13, Math.min(18, Math.floor(width / 48)));
-    // Leave room for the DOM nickname form (~130px on short landscape).
-    const formReserve = Math.min(150, Math.max(110, height * 0.34));
-    const contentBottom = height - formReserve;
-
-    if (!this.title) {
-      this.title = this.add
-        .text(0, 0, 'KILL//BUILD', neonPixel({ fontSize: `${titlePx}px`, color: NEON.cyan }, 'cyan'))
-        .setOrigin(0.5);
-      this.tagline = this.add
-        .text(
-          0,
-          0,
-          'Kill bugs. Build power. Ship or die.',
-          neonMono({ fontSize: `${tagPx}px`, color: NEON.magenta }, 'magenta'),
-        )
-        .setOrigin(0.5);
-      this.statsText = this.add
-        .text(
-          0,
-          0,
-          'LOADING BOOTH STATS…',
-          neonMono({ fontSize: `${statsPx}px`, color: NEON.muted, align: 'center' }),
-        )
-        .setOrigin(0.5);
-      void this.loadStats(this.statsText);
-    } else {
-      this.title.setStyle({ fontSize: `${titlePx}px` });
-      this.tagline?.setStyle({ fontSize: `${tagPx}px` });
-      this.statsText?.setStyle({ fontSize: `${statsPx}px` });
+    if (!this.chrome) {
+      const root = document.createElement('div');
+      root.className = 'kb-menu';
+      root.innerHTML = `
+        <h1>KILL//BUILD</h1>
+        <p class="tag">Kill bugs. Build power. Ship or die.</p>
+        <p class="stats">LOADING BOOTH STATS…</p>
+      `;
+      const stats = root.querySelector('.stats');
+      if (stats instanceof HTMLElement) {
+        void this.loadStats(stats);
+      }
+      this.chrome = root;
+      getGameHost().appendChild(root);
     }
-
-    this.title.setPosition(width / 2, Math.min(height * 0.12, contentBottom * 0.22));
-    this.tagline?.setPosition(width / 2, Math.min(height * 0.22, contentBottom * 0.42));
-    this.statsText?.setPosition(width / 2, Math.min(height * 0.34, contentBottom * 0.68));
   }
 
   private teardownDom(): void {
@@ -111,32 +87,32 @@ export class MenuScene extends Phaser.Scene {
     this.nickname = undefined;
     this.fullscreen?.destroy();
     this.fullscreen = undefined;
+    this.chrome?.remove();
+    this.chrome = undefined;
   }
 
   private resetDisplayRefs(): void {
     this.backdrop = undefined;
-    this.title = undefined;
-    this.tagline = undefined;
-    this.statsText = undefined;
+    this.chrome = undefined;
   }
 
-  private async loadStats(target: Phaser.GameObjects.Text): Promise<void> {
+  private async loadStats(target: HTMLElement): Promise<void> {
     try {
       const stats = await fetchStats();
-      if (!this.sys.isActive() || !target.active) {
+      if (!this.sys.isActive() || !target.isConnected) {
         return;
       }
       const high = stats.highScore
         ? `${stats.highScore.nickname} — ${stats.highScore.score}`
         : 'none yet';
-      target.setText(`DEADLINES SAVED: ${stats.totalSaved}\nHIGH SCORE: ${high}`);
-      target.setColor(NEON.ink);
+      target.textContent = `DEADLINES SAVED: ${stats.totalSaved}\nHIGH SCORE: ${high}`;
+      target.style.color = NEON.ink;
     } catch {
-      if (!this.sys.isActive() || !target.active) {
+      if (!this.sys.isActive() || !target.isConnected) {
         return;
       }
-      target.setText('STATS UNAVAILABLE');
-      target.setColor(NEON.hot);
+      target.textContent = 'STATS UNAVAILABLE';
+      target.style.color = NEON.hot;
     }
   }
 }

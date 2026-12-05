@@ -4,12 +4,13 @@ tags: [design, progression]
 
 # Progression
 
-Every **X kills** → level up. Game **pauses**; player picks **1 of 3** upgrade cards.
+Kills fill XP toward the next level. Game **pauses**; player picks **1 unique power** card (see [[Upgrade-System]]).
 
-- Each upgrade stacks up to **level 3**
-- Cards also show the real JetBrains product blurb (booth education)
+- Draft: ~**7 kills** for early levels (`PROGRESSION.killsPerLevel`), stronger scale afterward
+- Spawn interval and enemy mix scale with **player level + elapsed time** ([[Decision-Log|D-022]]); harder variants unlock earlier and hit harder
+- Run length remains **120s** max
 
-Exact `X` is tunable — record final value in [[Decision-Log|Decision Log]] when locked.
+Exact numbers stay draft until playtest lock (Q-002).
 
 ## Related
 

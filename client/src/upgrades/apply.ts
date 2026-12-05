@@ -1,31 +1,34 @@
 /**
- * apply — bump one upgrade stack (cap 3) and refresh derived player stats.
+ * apply — unlock one unique power and refresh derived player stats.
  */
 import type { UpgradeId } from '@kill-build/shared';
-import { UPGRADES } from '../config/constants';
 import type { RunState } from '../systems/runState';
-import { clionStatsFromRun } from './clion';
-
-export type UpgradeStack = 0 | 1 | 2 | 3;
+import { canAcquire } from './pool';
+import { applyPowersToPlayerStats, derivePowers } from './powers';
 
 /**
- * Increment the chosen product stack (max {@link UPGRADES.maxStack}) and
- * rewrite CLion-derived player fields on the run. Caller syncs live entities.
+ * Append a unique upgrade id (once) and rewrite combat stats from all powers.
+ * Instant heal/shield from Toolbox-style effects are applied by the caller on the live player.
  */
 export function applyUpgrade(run: RunState, id: UpgradeId): RunState {
-  const current = run.upgrades[id];
-  const next = Math.min(UPGRADES.maxStack, current + 1) as UpgradeStack;
+  if (!canAcquire(run.acquired, id) || run.acquired.includes(id)) {
+    return run;
+  }
 
-  const upgrades = { ...run.upgrades, [id]: next };
-  const withStack: RunState = { ...run, upgrades };
+  const acquired = [...run.acquired, id];
+  const powers = derivePowers(acquired);
+  const stats = applyPowersToPlayerStats(powers);
 
-  const clion = clionStatsFromRun(withStack);
   return {
-    ...withStack,
+    ...run,
+    acquired,
+    powers,
     player: {
-      ...withStack.player,
-      moveSpeed: clion.moveSpeed,
-      fireRateMs: clion.fireRateMs,
+      ...run.player,
+      moveSpeed: stats.moveSpeed,
+      fireRateMs: stats.fireRateMs,
+      damage: stats.damage,
+      shield: Math.max(run.player.shield, powers.shield),
     },
   };
 }

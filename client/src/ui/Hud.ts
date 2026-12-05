@@ -1,129 +1,81 @@
 /**
- * Hud — compact neon chrome, edge-aware layout (no letterbox inset).
+ * Hud — top chrome bar above the canvas (sharp text).
+ * Layout: [menu] [HP] [center] [XP] [fullscreen]
+ * Only the top bar is interactive — not a full-screen pointer sink.
  */
-import Phaser from 'phaser';
-import { NEON, NEON_HEX, neonMono, neonPixel } from '../config/theme';
+import { getGameHost } from './domHost';
+import type { HudModel } from './hudModel';
 
-export interface HudModel {
-  hp: number;
-  maxHp: number;
-  xpFill: number;
-  level: number;
-  score: number;
-  timeLeft: number;
-  deadlineFill: number;
-}
+export type { HudModel } from './hudModel';
 
 export class Hud {
-  private readonly hpLabel: Phaser.GameObjects.Text;
-  private readonly xpLabel: Phaser.GameObjects.Text;
-  private readonly timeText: Phaser.GameObjects.Text;
-  private readonly scoreText: Phaser.GameObjects.Text;
-  private readonly bars: Phaser.GameObjects.Graphics;
-  private viewW = 0;
-  private sideBarWidth = 200;
-  private deadlineWidth = 280;
-  private pad = 12;
-  private lastModel: HudModel | null = null;
+  private readonly root: HTMLElement;
+  readonly menuSlot: HTMLElement;
+  readonly fsSlot: HTMLElement;
+  private readonly hpLabel: HTMLElement;
+  private readonly xpLabel: HTMLElement;
+  private readonly timeText: HTMLElement;
+  private readonly scoreText: HTMLElement;
+  private readonly hpFill: HTMLElement;
+  private readonly xpFill: HTMLElement;
+  private readonly deadlineFill: HTMLElement;
 
-  constructor(scene: Phaser.Scene) {
-    this.hpLabel = scene.add
-      .text(0, 0, 'HP', neonMono({ fontSize: '14px', color: NEON.hot }, 'hot'))
-      .setScrollFactor(0)
-      .setDepth(21);
-    this.xpLabel = scene.add
-      .text(0, 0, 'XP', neonMono({ fontSize: '14px', color: NEON.cyan }, 'cyan'))
-      .setOrigin(1, 0)
-      .setScrollFactor(0)
-      .setDepth(21);
-    this.timeText = scene.add
-      .text(0, 0, '120', neonPixel({ fontSize: '18px', color: NEON.yellow }, 'yellow'))
-      .setOrigin(0.5, 0)
-      .setScrollFactor(0)
-      .setDepth(21);
-    this.scoreText = scene.add
-      .text(0, 0, 'SCORE 0', neonMono({ fontSize: '14px', color: NEON.muted }))
-      .setOrigin(0.5, 0)
-      .setScrollFactor(0)
-      .setDepth(21);
-
-    this.bars = scene.add.graphics().setScrollFactor(0).setDepth(20);
-    this.layout(scene.scale.width);
+  constructor(_scene?: unknown) {
+    this.root = document.createElement('div');
+    this.root.className = 'kb-hud';
+    this.root.innerHTML = `
+      <div class="kb-hud-action" data-menu-slot></div>
+      <div class="kb-hud-side">
+        <span class="kb-hud-label hot" data-hp>HP</span>
+        <div class="kb-track hot"><div class="kb-fill" data-hp-fill></div></div>
+      </div>
+      <div class="kb-hud-center">
+        <div class="kb-time" data-time>120</div>
+        <div class="kb-score" data-score>SCORE 0</div>
+        <div class="kb-deadline-label">DEADLINE</div>
+        <div class="kb-track lime"><div class="kb-fill" data-deadline></div></div>
+      </div>
+      <div class="kb-hud-side right">
+        <span class="kb-hud-label cyan" data-xp>XP</span>
+        <div class="kb-track cyan"><div class="kb-fill" data-xp-fill></div></div>
+      </div>
+      <div class="kb-hud-action" data-fs-slot></div>
+    `;
+    const q = (sel: string) => {
+      const el = this.root.querySelector(sel);
+      if (!el) {
+        throw new Error(`HUD missing ${sel}`);
+      }
+      return el as HTMLElement;
+    };
+    this.menuSlot = q('[data-menu-slot]');
+    this.fsSlot = q('[data-fs-slot]');
+    this.hpLabel = q('[data-hp]');
+    this.xpLabel = q('[data-xp]');
+    this.timeText = q('[data-time]');
+    this.scoreText = q('[data-score]');
+    this.hpFill = q('[data-hp-fill]');
+    this.xpFill = q('[data-xp-fill]');
+    this.deadlineFill = q('[data-deadline]');
+    getGameHost().appendChild(this.root);
   }
 
-  layout(width: number): void {
-    this.viewW = width;
-    this.pad = Math.max(10, Math.min(18, Math.round(width * 0.018)));
-    // Leave room for the 36px FS icon on the right.
-    this.sideBarWidth = Math.max(110, Math.min(220, Math.round(width * 0.2)));
-    this.deadlineWidth = Math.max(140, Math.min(360, Math.round(width * 0.32)));
-
-    const top = this.pad;
-    this.hpLabel.setPosition(this.pad, top);
-    this.xpLabel.setPosition(width - this.pad - 44, top);
-    this.timeText.setPosition(width / 2, top);
-    this.scoreText.setPosition(width / 2, top + 22);
-
-    if (this.lastModel) {
-      this.update(this.lastModel);
-    } else {
-      this.redrawBars(1, 0, 0);
-    }
-  }
+  layout(_width: number): void {}
 
   update(model: HudModel): void {
-    this.lastModel = model;
-    const hpRatio = model.maxHp > 0 ? Phaser.Math.Clamp(model.hp / model.maxHp, 0, 1) : 0;
-    const xpRatio = Phaser.Math.Clamp(model.xpFill, 0, 1);
-    const deadline = Phaser.Math.Clamp(model.deadlineFill, 0, 1);
-
-    this.hpLabel.setText(`HP ${Math.max(0, Math.floor(model.hp))}/${model.maxHp}`);
-    this.xpLabel.setText(`XP Lv${model.level}`);
-    this.timeText.setText(String(Math.max(0, Math.ceil(model.timeLeft))));
-    this.scoreText.setText(`SCORE ${Math.max(0, Math.floor(model.score))}`);
-    this.redrawBars(hpRatio, xpRatio, deadline);
+    const hpRatio = model.maxHp > 0 ? Math.min(1, Math.max(0, model.hp / model.maxHp)) : 0;
+    const xpRatio = Math.min(1, Math.max(0, model.xpFill));
+    const deadline = Math.min(1, Math.max(0, model.deadlineFill));
+    this.hpLabel.textContent = `HP ${Math.max(0, Math.floor(model.hp))}/${model.maxHp}`;
+    this.xpLabel.textContent = `XP Lv${model.level}`;
+    this.timeText.textContent = String(Math.max(0, Math.ceil(model.timeLeft)));
+    this.scoreText.textContent = `SCORE ${Math.max(0, Math.floor(model.score))}`;
+    this.hpFill.style.width = `${hpRatio * 100}%`;
+    this.xpFill.style.width = `${xpRatio * 100}%`;
+    this.deadlineFill.style.width = `${deadline * 100}%`;
   }
 
   destroy(): void {
-    this.hpLabel.destroy();
-    this.xpLabel.destroy();
-    this.timeText.destroy();
-    this.scoreText.destroy();
-    this.bars.destroy();
-  }
-
-  private redrawBars(hp: number, xp: number, deadline: number): void {
-    const g = this.bars;
-    g.clear();
-    const barH = 10;
-    const barY = this.pad + 20;
-    const w = this.viewW;
-
-    // HP track + fill (left)
-    g.fillStyle(NEON_HEX.track, 1);
-    g.fillRect(this.pad, barY, this.sideBarWidth, barH);
-    g.lineStyle(2, NEON_HEX.hot, 0.95);
-    g.strokeRect(this.pad, barY, this.sideBarWidth, barH);
-    g.fillStyle(NEON_HEX.hot, 1);
-    g.fillRect(this.pad, barY, this.sideBarWidth * hp, barH);
-
-    // XP track + fill (right, clear of FS button)
-    const xpX = w - this.pad - 44 - this.sideBarWidth;
-    g.fillStyle(NEON_HEX.track, 1);
-    g.fillRect(xpX, barY, this.sideBarWidth, barH);
-    g.lineStyle(2, NEON_HEX.cyan, 0.95);
-    g.strokeRect(xpX, barY, this.sideBarWidth, barH);
-    g.fillStyle(NEON_HEX.cyan, 1);
-    g.fillRect(xpX, barY, this.sideBarWidth * xp, barH);
-
-    // Deadline (center)
-    const dY = this.pad + 48;
-    const dX = w / 2 - this.deadlineWidth / 2;
-    g.fillStyle(NEON_HEX.track, 1);
-    g.fillRect(dX, dY, this.deadlineWidth, 8);
-    g.lineStyle(2, NEON_HEX.lime, 0.9);
-    g.strokeRect(dX, dY, this.deadlineWidth, 8);
-    g.fillStyle(NEON_HEX.lime, 1);
-    g.fillRect(dX, dY, this.deadlineWidth * deadline, 8);
+    this.root.remove();
   }
 }

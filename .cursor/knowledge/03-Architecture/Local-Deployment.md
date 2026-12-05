@@ -29,7 +29,7 @@ Builds shared + client + server, then Express listens on `0.0.0.0:3000`.
 
 Console prints both the player URL and the booth host URL on start.
 
-Dev: Vite serves `http://localhost:5173/booth.html` (player still `:5173/`).
+Dev: open the host page on the Vite origin (`http://<lan-ip>:5173/booth.html`). The QR uses that same origin. `npm run booth` serves the host page on Express (`http://<lan-ip>:3000/booth`); the QR then uses port 3000. The port is not fixed in the QR payload.
 
 ## Checklist
 

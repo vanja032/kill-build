@@ -36,7 +36,7 @@ tags: [visuals, ui]
 - Canvas **Scale.NONE** + explicit landscape `resize` (fills host edge-to-edge)
 - Full-page `#game-container` (`100dvh`, `viewport-fit=cover`)
 - **Forced landscape (whole flow):** Menu / Game / Upgrade / GameOver call `ensureLandscape`; portrait CSS-rotate + `vh×vw` size; pointer remap; `orientation.lock` on Start / FS / first tap / each scene
-- Invisible half-screen pads: left = move, right = aim; finger-down origin ([[Controls]], [[Decision-Log|D-020]]); brief controls overlay on first run (pads disabled until dismiss)
+- Invisible half-screen pads: left = move, right = aim; finger-down origin ([[Controls]], [[Decision-Log|D-020]]); controls overlay places each stick graphic in the **center of its half**
 - Scene reuse: Menu/GameOver clear GO refs on SHUTDOWN; Game MENU stops systems with `ended` gate (no update-on-destroyed)
 - **FULLSCREEN** button top-right on Menu and in-run
 - Large tap targets for menu Start, upgrade cards, nickname
@@ -45,6 +45,12 @@ tags: [visuals, ui]
 ## Look
 
 - **Neon bit** chrome across Menu / HUD / Upgrade / Game Over / booth host ([[Art-Direction]]).
+- Player chrome (menu title, HUD, controls hint, upgrade cards, game over, MENU) is **HTML above the canvas** (`ui/overlay.css`), so text stays sharp. The arena, player, and enemies stay on the Phaser canvas (`z-index: 1`; chrome ≥ 100).
+- Upgrade cards use official JetBrains SVG marks.
+- Each upgrade card shows a short **tool purpose** line above the box (what the JetBrains product is for), then product name + power + effect inside the box.
+- Upgrade / start-hint / game-over overlays use a **100% black** mask (`#000`). Upgrade (z 400) sits above HUD chrome (z 200) so HP/XP/MENU/FS vanish and only the pick UI stays in focus.
+- In-game MENU uses `click` + deferred Menu + NicknameInput arm delay so the same gesture cannot auto-press START RUN.
+- In-run chrome row: **hamburger MENU | HP | center | XP | fullscreen** — icons flank the bars, no overlap.
 - Pixel + mono fonts; cyan/magenta/lime accents on void black.
 
 ## Text sharpness

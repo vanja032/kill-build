@@ -1,9 +1,10 @@
 /**
  * runState — single live RunState store for the active booth session (D-013).
- * Populated fully in later MVP tasks; skeleton export for shared ownership.
  */
 import type { UpgradeId } from '@kill-build/shared';
 import { DEADLINE, GAME, PLAYER, PROGRESSION } from '../config/constants';
+import { derivePowers, emptyPowers } from '../upgrades/powers';
+import type { PlayerPowers } from '../upgrades/types';
 
 export type RunPhase = 'menu' | 'playing' | 'upgrade' | 'gameover';
 
@@ -15,6 +16,8 @@ export interface PlayerLive {
   moveSpeed: number;
   damage: number;
   fireRateMs: number;
+  /** Absorbs contact damage before HP. */
+  shield: number;
 }
 
 export interface RunState {
@@ -25,10 +28,14 @@ export interface RunState {
   kills: number;
   killsTowardLevel: number;
   level: number;
-  upgrades: Record<UpgradeId, 0 | 1 | 2 | 3>;
+  /** Unique powers unlocked this run (order = unlock history). */
+  acquired: UpgradeId[];
+  /** Cached derived combat profile. */
+  powers: PlayerPowers;
 }
 
 export function createInitialRunState(): RunState {
+  const powers = emptyPowers();
   return {
     phase: 'menu',
     timeLeft: GAME.durationSeconds,
@@ -41,16 +48,24 @@ export function createInitialRunState(): RunState {
       moveSpeed: PLAYER.moveSpeed,
       damage: PLAYER.damage,
       fireRateMs: PLAYER.fireRateMs,
+      shield: 0,
     },
     kills: 0,
     killsTowardLevel: 0,
     level: 1,
-    upgrades: { idea: 0, clion: 0, junie: 0 },
+    acquired: [],
+    powers,
   };
+}
+
+/** Refresh powers cache (e.g. after load). */
+export function withDerivedPowers(run: RunState): RunState {
+  return { ...run, powers: derivePowers(run.acquired) };
 }
 
 /** Exported so systems can read draft progression without duplicating numbers. */
 export const draftProgression = {
   killsPerLevel: PROGRESSION.killsPerLevel,
+  killsPerLevelScale: PROGRESSION.killsPerLevelScale,
   fillPerKill: DEADLINE.fillPerKill,
 } as const;

@@ -3,17 +3,18 @@
  */
 import Phaser from 'phaser';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
+import type { Enemy } from './Enemy';
 
 export const BUG = {
   size: 22,
   color: 0xff3366,
-  /** Draft until balance lock. */
-  hp: 1,
-  speed: 140,
+  hp: 2,
+  speed: 155,
   damage: 1,
 } as const;
 
-export class Bug {
+export class Bug implements Enemy {
+  readonly kind = 'bug' as const;
   readonly body: Phaser.GameObjects.Rectangle;
   readonly maxHp: number;
   hp: number;
@@ -21,17 +22,19 @@ export class Bug {
   readonly damage: number;
   private readonly healthBar: EnemyHealthBar;
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
-    this.maxHp = BUG.hp;
-    this.hp = BUG.hp;
-    this.speed = BUG.speed;
-    this.damage = BUG.damage;
-    this.body = scene.add.rectangle(x, y, BUG.size, BUG.size, BUG.color);
+  constructor(scene: Phaser.Scene, x: number, y: number, stats: Partial<typeof BUG> = {}) {
+    const size = stats.size ?? BUG.size;
+    const color = stats.color ?? BUG.color;
+    this.maxHp = stats.hp ?? BUG.hp;
+    this.hp = this.maxHp;
+    this.speed = stats.speed ?? BUG.speed;
+    this.damage = stats.damage ?? BUG.damage;
+    this.body = scene.add.rectangle(x, y, size, size, color);
     this.body.setStrokeStyle(1, 0xffe566, 0.7);
     scene.physics.add.existing(this.body);
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
     physicsBody.setAllowGravity(false);
-    this.healthBar = new EnemyHealthBar(scene, BUG.size);
+    this.healthBar = new EnemyHealthBar(scene, size);
     this.syncHealthBar();
   }
 
@@ -53,7 +56,6 @@ export class Bug {
     this.setVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
   }
 
-  /** Keep the floating HP bar glued above the cube. */
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
   }

@@ -23,7 +23,7 @@ Contract: [[Decision-Log|D-009]]. Same origin: [[Decision-Log|D-007]]. Body limi
 }
 ```
 
-LAN IPv4 from `os.networkInterfaces()` (private ranges first). QR encodes `primaryUrl` (player game root `/`). Consumed by the **booth host page** (`/booth`), not the player Menu.
+The booth page sends `?origin=` from `window.location.origin`. The QR and `primaryUrl` use that host and port (Vite dev or Express). A localhost origin is rewritten to a LAN address on the same port so a phone can open it. `PORT` is only the fallback when `origin` is missing. Consumed by the **booth host page**, not the player Menu.
 
 ## `POST /api/runs`
 

@@ -18,6 +18,10 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    watch: {
+      // Windows EBUSY on locked placeholders / static brand SVGs under public/assets.
+      ignored: ['**/.gitkeep', '**/SOURCES.txt', '**/public/assets/upgrades/**'],
+    },
   },
   build: {
     outDir: 'dist',

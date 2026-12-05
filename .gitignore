@@ -16,3 +16,6 @@ blob-report/
 .playwright-mcp/
 mvp0-menu.png
 playwright-visual/
+
+.tmp-icons/
+

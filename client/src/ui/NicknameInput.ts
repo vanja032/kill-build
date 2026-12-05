@@ -95,7 +95,7 @@ export class NicknameInput {
 
     this.startBtn = document.createElement('button');
     this.startBtn.type = 'button';
-    this.startBtn.textContent = 'TAP TO START';
+    this.startBtn.textContent = 'START RUN';
     this.startBtn.style.cssText = [
       'width:100%',
       'box-sizing:border-box',
@@ -117,7 +117,18 @@ export class NicknameInput {
     this.root.append(label, this.input, this.hint, this.startBtn);
     host.appendChild(this.root);
 
+    // Ignore the gesture that just opened this menu (e.g. in-game MENU).
+    let startArmed = false;
+    this.startBtn.disabled = true;
+    window.setTimeout(() => {
+      startArmed = true;
+      this.startBtn.disabled = false;
+    }, 350);
+
     const submit = () => {
+      if (!startArmed) {
+        return;
+      }
       const nick = this.commit();
       if (nick.length < 1) {
         this.setHint('Enter a nickname (1–16 chars)');

@@ -1,21 +1,25 @@
 /**
- * junie — Lv1 orbit companion (no guns); Lv2+ arms the drone.
+ * junie — unique powers: orbit → shoot → multi-target.
  */
 import { UPGRADES } from '../config/constants';
 import type { RunState } from '../systems/runState';
 
-/** Companion is present from the first Junie pick. */
 export function junieEnabled(run: RunState): boolean {
-  return run.upgrades.junie > 0;
+  return run.powers.junieOrbit;
 }
 
-/** Shooting unlocks on the second Junie pick (stack ≥ 2). */
 export function junieCanShoot(run: RunState): boolean {
-  return run.upgrades.junie >= 2;
+  return run.powers.junieShoot;
 }
 
-/** Drone fire interval; scales with shoot level (stack − 1). */
+export function junieMultiTarget(run: RunState): boolean {
+  return run.powers.junieMulti;
+}
+
 export function junieFireRateMs(run: RunState): number {
-  const shootLevel = Math.max(1, run.upgrades.junie - 1);
-  return Math.max(140, Math.round(UPGRADES.junie.fireRateMs / shootLevel));
+  const base = UPGRADES.junie.fireRateMs * run.powers.cooldownMul;
+  if (run.powers.junieMulti) {
+    return Math.max(140, Math.round(base * 0.7));
+  }
+  return Math.max(140, Math.round(base));
 }

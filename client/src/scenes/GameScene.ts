@@ -1,34 +1,44 @@
 /**
- * GameScene — arena loop MVP-1…5: move, shoot, spawn, HUD, upgrades, win/lose.
+ * GameScene — arena loop: move, shoot, spawn, HUD, unique upgrades, win/lose.
  */
 import Phaser from 'phaser';
 import type { UpgradeId } from '@kill-build/shared';
-import { Player } from '../entities/Player';
-import { Bullet } from '../entities/Bullet';
-import { Bug } from '../entities/Bug';
-import { TechDebt } from '../entities/TechDebt';
+import { GAME, UPGRADES } from '../config/constants';
+import { NEON, NEON_HEX } from '../config/theme';
+import { AirAgent } from '../entities/AirAgent';
+import { Bullet, BULLET, BULLET_ANIM, bulletFrameKey } from '../entities/Bullet';
+import type { Enemy } from '../entities/Enemy';
 import { JunieDrone } from '../entities/JunieDrone';
-import { InputSystem } from '../systems/input';
-import { CombatSystem } from '../systems/combat';
-import { SpawnSystem } from '../systems/spawn';
-import { RunTimer } from '../systems/timer';
+import { Player } from '../entities/Player';
+import { ProductionError } from '../entities/ProductionError';
+import { ScopeCreep } from '../entities/ScopeCreep';
 import {
   applyBulletHit,
   applyContactHit,
   ContactCooldown,
 } from '../systems/collision';
-import { createInitialRunState, draftProgression, type RunState } from '../systems/runState';
-import { registerKill } from '../systems/progression';
+import { CombatSystem } from '../systems/combat';
+import { InputSystem } from '../systems/input';
+import { killsRequiredForLevel, registerKill } from '../systems/progression';
+import { createInitialRunState, type RunState } from '../systems/runState';
 import { computeScore } from '../systems/scoring';
-import { GAME } from '../config/constants';
-import { NEON, NEON_HEX, neonPixel } from '../config/theme';
+import { SpawnSystem } from '../systems/spawn';
+import { RunTimer } from '../systems/timer';
 import { ControlsHint } from '../ui/ControlsHint';
 import { ensureLandscape } from '../ui/forceLandscape';
 import { FullscreenToggle } from '../ui/FullscreenToggle';
 import { Hud } from '../ui/Hud';
+import { ArenaBackdrop } from '../visuals/ArenaBackdrop';
+import { KillFx } from '../visuals/KillFx';
 import { applyUpgrade } from '../upgrades/apply';
+import { clionOverdriveEnabled } from '../upgrades/clion';
 import { pierceLeftFromIdea } from '../upgrades/idea';
-import { junieCanShoot, junieEnabled, junieFireRateMs } from '../upgrades/junie';
+import {
+  junieCanShoot,
+  junieEnabled,
+  junieFireRateMs,
+  junieMultiTarget,
+} from '../upgrades/junie';
 
 export interface RunResult {
   saved: boolean;
@@ -39,40 +49,67 @@ export interface RunResult {
   reason: 'deadline' | 'hp' | 'time';
 }
 
+interface PoisonState {
+  until: number;
+  dps: number;
+}
+
 export class GameScene extends Phaser.Scene {
-  /** Public for Playwright/dev hooks. */
   player!: Player;
   run!: RunState;
 
   private inputSystem!: InputSystem;
-  /** Public for Playwright/dev hooks. */
   combat!: CombatSystem;
-  /** Public for Playwright/dev hooks. */
   spawn!: SpawnSystem;
   private timer!: RunTimer;
   private hud!: Hud;
   private fullscreen: FullscreenToggle | undefined;
   private controlsHint: ControlsHint | undefined;
   private drone: JunieDrone | null = null;
+  private agents: AirAgent[] = [];
   private contactCd = new ContactCooldown();
   private ended = false;
   private upgrading = false;
-  /** True until the first-run controls overlay is dismissed. */
   private awaitingControlsHint = true;
   private wiredEnemies = new WeakSet<object>();
-  private arenaGrid: Phaser.GameObjects.Graphics | undefined;
-  private arenaFill: Phaser.GameObjects.Rectangle | undefined;
-  private arenaInner: Phaser.GameObjects.Rectangle | undefined;
-  private menuBtn: Phaser.GameObjects.Text | undefined;
+  private droneHitAt = new WeakMap<object, number>();
+  private poison = new WeakMap<object, PoisonState>();
+  private markedEnemy: Enemy | null = null;
+  private overdriveUntil = 0;
+  private overdriveReadyAt = 0;
+  private teamcityAt = 0;
+  private regenAcc = 0;
+  private auraAcc = 0;
+  private arena: ArenaBackdrop | undefined;
+  private killFx: KillFx | undefined;
+  private menuBtn: HTMLButtonElement | undefined;
   private worldW = 2400;
   private worldH = 1400;
   private systemsShutdown = false;
+  private runElapsedMs = 0;
 
   constructor() {
     super('Game');
   }
 
+  preload(): void {
+    BULLET.frames.forEach((path, index) => {
+      this.load.image(bulletFrameKey(index + 1), path);
+    });
+  }
+
   create(): void {
+    for (let i = 1; i <= BULLET.frameCount; i += 1) {
+      this.textures.get(bulletFrameKey(i)).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    }
+    if (!this.anims.exists(BULLET_ANIM)) {
+      this.anims.create({
+        key: BULLET_ANIM,
+        frames: BULLET.frames.map((_, index) => ({ key: bulletFrameKey(index + 1) })),
+        frameRate: BULLET.frameRate,
+        repeat: -1,
+      });
+    }
     ensureLandscape(this.game);
     this.scene.stop('Menu');
     this.scene.stop('GameOver');
@@ -83,7 +120,11 @@ export class GameScene extends Phaser.Scene {
     this.awaitingControlsHint = true;
     this.systemsShutdown = false;
     this.drone = null;
+    this.agents = [];
     this.wiredEnemies = new WeakSet<object>();
+    this.poison = new WeakMap<object, PoisonState>();
+    this.markedEnemy = null;
+    this.runElapsedMs = 0;
     this.run = createInitialRunState();
     this.run.phase = 'playing';
 
@@ -95,7 +136,6 @@ export class GameScene extends Phaser.Scene {
 
     this.player = new Player(this, this.worldW / 2, this.worldH / 2);
     this.cameras.main.setBounds(0, 0, this.worldW, this.worldH);
-    // Hard follow + no roundPixels — soft lerp + rounding caused visible vibration.
     this.cameras.main.startFollow(this.player.body, true, 1, 1);
     this.cameras.main.setRoundPixels(false);
 
@@ -105,40 +145,25 @@ export class GameScene extends Phaser.Scene {
     this.spawn = new SpawnSystem(this);
     this.timer = new RunTimer(this.run.timeLeft);
     this.hud = new Hud(this);
-    this.fullscreen = new FullscreenToggle(this.game);
+    this.fullscreen = new FullscreenToggle(this.game, this.hud.fsSlot);
 
-    // Seed a few enemies so the booth never waits on the first interval.
-    this.spawn.spawnBug();
-    this.spawn.spawnBug();
-    this.spawn.spawnTechDebt();
+    this.spawn.seedOpeningWave();
     this.wireNewEnemies();
-
     this.hud.update(this.hudModel());
 
-    this.menuBtn = this.add
-      .text(
-        width / 2,
-        height - 22,
-        'MENU',
-        neonPixel(
-          {
-            fontSize: '12px',
-            color: NEON.cyan,
-            backgroundColor: NEON.panel,
-            padding: { x: 14, y: 10 },
-          },
-          'cyan',
-        ),
-      )
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-      .setDepth(40)
-      .setInteractive({ useHandCursor: true });
-
-    this.menuBtn.on('pointerdown', (pointer: Phaser.Input.Pointer) => {
-      pointer.event?.stopPropagation?.();
+    this.menuBtn = document.createElement('button');
+    this.menuBtn.type = 'button';
+    this.menuBtn.className = 'kb-hud-icon-btn kb-menu-btn';
+    this.menuBtn.setAttribute('aria-label', 'Menu');
+    this.menuBtn.title = 'Menu';
+    this.menuBtn.innerHTML =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    // Activate on pointerdown — preventDefault here would suppress the click event.
+    this.menuBtn.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
       this.goToMenu();
     });
+    this.hud.menuSlot.appendChild(this.menuBtn);
 
     this.controlsHint = new ControlsHint(this, () => {
       this.awaitingControlsHint = false;
@@ -159,11 +184,13 @@ export class GameScene extends Phaser.Scene {
     if (this.ended) {
       return;
     }
-    // Stop the loop before tearing systems down (avoids update-on-destroyed crash).
     this.ended = true;
     this.shutdownSystems();
     this.scene.stop('Upgrade');
-    this.scene.start('Menu');
+    const game = this.game;
+    window.setTimeout(() => {
+      game.scene.start('Menu');
+    }, 50);
   }
 
   private onResize(gameSize: Phaser.Structs.Size): void {
@@ -172,52 +199,40 @@ export class GameScene extends Phaser.Scene {
     if (width < 2 || height < 2) {
       return;
     }
-    // Viewport only — world/arena stays fixed for the run; camera keeps following.
     this.cameras.main.setSize(width, height);
     this.cameras.main.setBounds(0, 0, this.worldW, this.worldH);
     this.inputSystem?.layout();
     this.hud?.layout(width);
-    this.menuBtn?.setPosition(width / 2, height - 22);
   }
 
-  /** Build the large world arena (world coords, not viewport). */
   private layoutArena(worldW: number, worldH: number): void {
     const inset = GAME.arenaInset;
     const playW = Math.max(1, worldW - inset * 2);
     const playH = Math.max(1, worldH - inset * 2);
     this.physics.world.setBounds(inset, inset, playW, playH);
 
-    this.arenaGrid?.destroy();
-    this.arenaFill?.destroy();
-    this.arenaInner?.destroy();
-
-    const grid = this.add.graphics().setDepth(-2);
-    const step = 56;
-    // Cyan-only grid, kept light so it pans without noise.
-    grid.lineStyle(1, NEON_HEX.cyan, 0.28);
-    for (let x = inset; x <= worldW - inset; x += step) {
-      grid.lineBetween(x, inset, x, worldH - inset);
+    this.arena?.destroy();
+    this.arena = new ArenaBackdrop(this);
+    this.arena.layout(worldW, worldH);
+    if (!this.killFx) {
+      this.killFx = new KillFx(this);
     }
-    for (let y = inset; y <= worldH - inset; y += step) {
-      grid.lineBetween(inset, y, worldW - inset, y);
-    }
-    this.arenaGrid = grid;
-
-    this.arenaFill = this.add
-      .rectangle(worldW / 2, worldH / 2, playW, playH, NEON_HEX.arena, 0.4)
-      .setStrokeStyle(2, NEON_HEX.cyan, 0.75)
-      .setDepth(-1);
-    this.arenaInner = this.add
-      .rectangle(worldW / 2, worldH / 2, Math.max(1, playW - 10), Math.max(1, playH - 10), NEON_HEX.bg, 0)
-      .setStrokeStyle(1, NEON_HEX.cyan, 0.25)
-      .setDepth(-1);
   }
 
-  /** Called from UpgradeScene after a card tap. */
   onUpgradePicked(id: UpgradeId): void {
     this.run = applyUpgrade(this.run, id);
+    if (this.run.powers.pendingHeal > 0) {
+      this.player.hp = Math.min(
+        this.player.maxHp,
+        this.player.hp + this.run.powers.pendingHeal,
+      );
+      this.run.powers.pendingHeal = 0;
+    }
+    this.player.hp = Math.min(this.player.maxHp, this.player.hp);
+    this.run.player.hp = this.player.hp;
     this.syncStatsFromRun();
     this.ensureDrone();
+    this.ensureAgents();
     this.run.phase = 'playing';
     this.upgrading = false;
   }
@@ -226,6 +241,11 @@ export class GameScene extends Phaser.Scene {
     if (this.ended || this.upgrading || this.awaitingControlsHint) {
       return;
     }
+
+    this.runElapsedMs += delta;
+    this.arena?.update(delta);
+    this.killFx?.update(delta);
+    this.spawn.setDifficulty(this.run.level, this.runElapsedMs);
 
     const dir = this.inputSystem.getMoveVector();
     this.player.setVelocity(dir.x * this.player.moveSpeed, dir.y * this.player.moveSpeed);
@@ -237,31 +257,63 @@ export class GameScene extends Phaser.Scene {
     this.run.timeLeft = this.timer.timeLeft;
 
     this.spawn.update(delta);
+    this.spawn.tickAll(delta, this.player.x, this.player.y);
+    this.handleFuses();
     this.wireNewEnemies();
     this.spawn.chaseAll(this.player.x, this.player.y);
 
+    this.tickPowers(delta);
+
+    const fireRate = this.effectiveFireRate();
+    this.combat.setFireRate(fireRate);
+
+    let damage = this.player.damage;
+    if (Math.random() < this.run.powers.critChance) {
+      damage = Math.max(1, Math.round(damage * this.run.powers.critMult));
+    }
+
     const pv = this.player.getVelocity();
-    const bullet = this.combat.update(delta, {
+    const bullets = this.combat.update(delta, {
       x: this.player.x,
       y: this.player.y,
-      damage: this.player.damage,
+      damage,
       facingX: this.player.facingX,
       facingY: this.player.facingY,
       vx: pv.x,
       vy: pv.y,
       pierceLeft: pierceLeftFromIdea(this.run),
+      parallelExtra: this.run.powers.parallelExtra,
+      multidir: this.run.powers.multidir,
+      burstCount: this.run.powers.burstCount,
     });
-    if (bullet) {
+    for (const bullet of bullets) {
       this.wireBulletHits(bullet);
     }
 
     if (this.drone) {
-      const droneBullet = this.drone.update(delta, this.spawn.getCombatTargets(), this);
-      if (droneBullet) {
-        this.combat.trackBullet(droneBullet);
-        this.wireBulletHits(droneBullet);
+      const droneShots = this.drone.update(delta, this.spawn.getCombatTargets(), this);
+      for (const shot of droneShots) {
+        this.combat.trackBullet(shot);
+        this.wireBulletHits(shot);
+      }
+      this.applyDroneContact(this.time.now);
+    }
+
+    for (const agent of this.agents) {
+      const shot = agent.update(
+        delta,
+        this.spawn.getCombatTargets(),
+        this.player.x,
+        this.player.y,
+      );
+      if (shot) {
+        this.combat.trackBullet(shot);
+        this.wireBulletHits(shot);
       }
     }
+
+    this.refreshYoutrackMark();
+    this.tickPoison(delta);
 
     this.run.player.hp = this.player.hp;
     this.run.player.x = this.player.x;
@@ -281,6 +333,122 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  private effectiveFireRate(): number {
+    let ms = this.run.player.fireRateMs;
+    const now = this.time.now;
+    if (clionOverdriveEnabled(this.run)) {
+      if (now >= this.overdriveReadyAt && now >= this.overdriveUntil) {
+        this.overdriveUntil = now + UPGRADES.clionOverdriveMs;
+        this.overdriveReadyAt =
+          this.overdriveUntil + UPGRADES.clionOverdriveCooldownMs * this.run.powers.cooldownMul;
+      }
+      if (now < this.overdriveUntil) {
+        ms *= UPGRADES.clionOverdriveFireFactor;
+      }
+    }
+    return Math.max(80, Math.round(ms));
+  }
+
+  private tickPowers(delta: number): void {
+    const p = this.run.powers;
+    if (p.regen) {
+      this.regenAcc += delta;
+      if (this.regenAcc >= 1000) {
+        this.regenAcc -= 1000;
+        const heal = UPGRADES.dotmemoryRegenPerSec * Math.max(1, p.regenStacks);
+        this.player.hp = Math.min(this.player.maxHp, this.player.hp + heal);
+      }
+    }
+
+    if (p.aura) {
+      this.auraAcc += delta;
+      if (this.auraAcc >= 250) {
+        this.auraAcc = 0;
+        const radius = UPGRADES.webstormAuraRadius * (1 + 0.15 * (p.auraStacks - 1));
+        const dmg = UPGRADES.webstormAuraDps * 0.25 * Math.max(1, p.auraStacks);
+        for (const entry of [...this.spawn.getLiveEnemies()]) {
+          const d = Phaser.Math.Distance.Between(
+            this.player.x,
+            this.player.y,
+            entry.entity.x,
+            entry.entity.y,
+          );
+          if (d <= radius) {
+            this.hurtEnemy(entry.entity, dmg);
+          }
+        }
+      }
+    }
+
+    if (p.teamcityPulse) {
+      const gap = UPGRADES.teamcityPulseMs * p.cooldownMul * (1 - 0.08 * (p.pulseStacks - 1));
+      if (this.time.now >= this.teamcityAt) {
+        this.teamcityAt = this.time.now + gap;
+        this.pulseExplosion(
+          this.player.x,
+          this.player.y,
+          UPGRADES.teamcityPulseRadius,
+          UPGRADES.teamcityPulseDamage * Math.max(1, p.pulseStacks),
+        );
+      }
+    }
+  }
+
+  private tickPoison(delta: number): void {
+    const now = this.time.now;
+    for (const entry of [...this.spawn.getLiveEnemies()]) {
+      const state = this.poison.get(entry.entity);
+      if (!state || now > state.until) {
+        continue;
+      }
+      this.hurtEnemy(entry.entity, state.dps * (delta / 1000));
+    }
+  }
+
+  private handleFuses(): void {
+    for (const entry of [...this.spawn.getLiveEnemies()]) {
+      if (entry.entity instanceof ProductionError && entry.entity.fused) {
+        const x = entry.entity.x;
+        const y = entry.entity.y;
+        entry.entity.destroy();
+        this.spawn.removeEntity(entry.entity);
+        this.pulseExplosion(x, y, 90, 2);
+        const hit = applyContactHit(this.player.hp, 2 * this.run.powers.damageTakenMul);
+        this.applyPlayerDamage(2);
+        void hit;
+      }
+    }
+  }
+
+  private pulseExplosion(x: number, y: number, radius: number, damage: number): void {
+    for (const entry of [...this.spawn.getLiveEnemies()]) {
+      const d = Phaser.Math.Distance.Between(x, y, entry.entity.x, entry.entity.y);
+      if (d <= radius) {
+        this.hurtEnemy(entry.entity, damage);
+      }
+    }
+  }
+
+  private refreshYoutrackMark(): void {
+    if (!this.run.powers.youtrackMark) {
+      this.markedEnemy = null;
+      return;
+    }
+    if (this.markedEnemy && this.markedEnemy.body.active) {
+      return;
+    }
+    let best: Enemy | null = null;
+    let score = -1;
+    for (const entry of this.spawn.getLiveEnemies()) {
+      const s = entry.entity.hp + entry.entity.body.displayWidth;
+      if (s > score) {
+        score = s;
+        best = entry.entity;
+      }
+    }
+    this.markedEnemy = best;
+  }
+
   private onSceneResume(): void {
     if (this.ended) {
       return;
@@ -291,6 +459,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.syncStatsFromRun();
     this.ensureDrone();
+    this.ensureAgents();
   }
 
   private syncStatsFromRun(): void {
@@ -300,6 +469,7 @@ export class GameScene extends Phaser.Scene {
     if (this.drone) {
       this.drone.setFireRate(junieFireRateMs(this.run));
       this.drone.setCanShoot(junieCanShoot(this.run));
+      this.drone.setMultiTarget(junieMultiTarget(this.run));
     }
   }
 
@@ -309,11 +479,24 @@ export class GameScene extends Phaser.Scene {
     }
     if (!this.drone) {
       this.drone = new JunieDrone(this, junieFireRateMs(this.run));
-      // Child of player root → orbit stays locked while camera follows (no vibration).
       this.player.body.add(this.drone.body);
     }
     this.drone.setFireRate(junieFireRateMs(this.run));
     this.drone.setCanShoot(junieCanShoot(this.run));
+    this.drone.setMultiTarget(junieMultiTarget(this.run));
+  }
+
+  private ensureAgents(): void {
+    const want = Math.min(UPGRADES.air.maxAgents, this.run.powers.airAgents);
+    while (this.agents.length < want) {
+      const a = new AirAgent(
+        this,
+        this.player.x + (Math.random() - 0.5) * 40,
+        this.player.y + (Math.random() - 0.5) * 40,
+        UPGRADES.air.fireRateMs * this.run.powers.cooldownMul,
+      );
+      this.agents.push(a);
+    }
   }
 
   private openUpgradeSelect(): void {
@@ -334,10 +517,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private hudModel() {
-    const xpFill =
-      draftProgression.killsPerLevel > 0
-        ? this.run.killsTowardLevel / draftProgression.killsPerLevel
-        : 0;
+    const need = killsRequiredForLevel(this.run.level);
+    const xpFill = need > 0 ? this.run.killsTowardLevel / need : 0;
     return {
       hp: this.player.hp,
       maxHp: this.player.maxHp,
@@ -365,15 +546,158 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private onEnemyContact(enemy: Bug | TechDebt): void {
+  private applyDroneContact(now: number): void {
+    if (!this.drone || this.ended || this.upgrading) {
+      return;
+    }
+    const origin = this.drone.worldPosition();
+    const reach = this.drone.hitRadius;
+    for (const entry of [...this.spawn.getLiveEnemies()]) {
+      if (this.upgrading) {
+        return;
+      }
+      const enemy = entry.entity;
+      if (!enemy.body.active) {
+        continue;
+      }
+      const dist = Phaser.Math.Distance.Between(origin.x, origin.y, enemy.x, enemy.y);
+      if (dist > reach + enemy.body.displayWidth / 2) {
+        continue;
+      }
+      const last = this.droneHitAt.get(enemy) ?? Number.NEGATIVE_INFINITY;
+      if (now - last < UPGRADES.junie.contactCooldownMs) {
+        continue;
+      }
+      this.droneHitAt.set(enemy, now);
+      this.hurtEnemy(enemy, UPGRADES.junie.damage);
+    }
+  }
+
+  private hurtEnemy(enemy: Enemy, amount: number): void {
+    if (this.ended || this.upgrading || !enemy.body.active) {
+      return;
+    }
+    let dmg = amount;
+    if (this.run.powers.qodanaWeaken) {
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, enemy.x, enemy.y);
+      if (d <= UPGRADES.qodanaRadius) {
+        // weakened enemies take more from us
+        dmg *= 1 + 0.15 * this.run.powers.weakenStacks;
+      }
+    }
+    if (this.markedEnemy === enemy) {
+      dmg *= UPGRADES.youtrackBonusDamage * (1 + 0.1 * (this.run.powers.markStacks - 1));
+    }
+    enemy.hp -= dmg;
+    enemy.syncHealthBar();
+    if (enemy.hp > 0) {
+      return;
+    }
+    this.killEnemy(enemy);
+  }
+
+  private killColorFor(enemy: Enemy): number {
+    switch (enemy.kind) {
+      case 'techDebt':
+        return NEON_HEX.violet;
+      case 'criticalBug':
+        return NEON_HEX.hot;
+      case 'memoryLeak':
+        return NEON_HEX.violet;
+      case 'productionError':
+        return NEON_HEX.orange;
+      case 'clientRequest':
+        return NEON_HEX.cyan;
+      case 'scopeCreep':
+        return NEON_HEX.yellow;
+      default:
+        return NEON_HEX.hot;
+    }
+  }
+
+  private killEnemy(enemy: Enemy): void {
+    const x = enemy.x;
+    const y = enemy.y;
+    const wasCreep = enemy instanceof ScopeCreep;
+    const splits = wasCreep ? enemy.splitCount : 0;
+    if (this.markedEnemy === enemy) {
+      this.markedEnemy = null;
+    }
+    this.killFx?.burst(x, y, this.killColorFor(enemy));
+    enemy.destroy();
+    this.spawn.removeEntity(enemy);
+    this.afterEnemyRemoved(x, y, wasCreep, splits);
+  }
+
+  /** Shared after an enemy body is gone (hurt path or bullet path). */
+  private finishKill(enemy: Enemy, x: number, y: number): void {
+    const wasCreep = enemy instanceof ScopeCreep;
+    const splits = wasCreep ? enemy.splitCount : 0;
+    if (this.markedEnemy === enemy) {
+      this.markedEnemy = null;
+    }
+    this.killFx?.burst(x, y, this.killColorFor(enemy));
+    this.spawn.removeEntity(enemy);
+    this.afterEnemyRemoved(x, y, wasCreep, splits);
+  }
+
+  private afterEnemyRemoved(
+    x: number,
+    y: number,
+    wasCreep: boolean,
+    splits: number,
+  ): void {
+    if (wasCreep) {
+      for (let i = 0; i < splits; i += 1) {
+        const bug = this.spawn.spawnBugAt(x + (i - 0.5) * 18, y + (i - 0.5) * 12);
+        this.wiredEnemies.add(bug);
+        this.physics.add.overlap(this.player.body, bug.body, () => {
+          this.onEnemyContact(bug);
+        });
+      }
+    }
+
+    const kill = registerKill(this.run);
+    this.run = kill.state;
+    if (kill.leveledUp) {
+      this.openUpgradeSelect();
+    } else {
+      this.run.phase = 'playing';
+    }
+  }
+
+  private applyPlayerDamage(raw: number): void {
+    let dmg = raw * this.run.powers.damageTakenMul;
+    if (this.run.powers.qodanaWeaken) {
+      // nearby weaken also softens contact if enemies are close — already in damageTaken
+    }
+    if (this.run.player.shield > 0) {
+      const absorb = Math.min(this.run.player.shield, dmg);
+      this.run.player.shield -= absorb;
+      dmg -= absorb;
+    }
+    if (dmg <= 0) {
+      return;
+    }
+    const result = applyContactHit(this.player.hp, dmg);
+    this.player.hp = result.hp;
+  }
+
+  private onEnemyContact(enemy: Enemy): void {
     if (this.ended || this.upgrading || !enemy.body.active) {
       return;
     }
     if (!this.contactCd.tryHit(this.time.now, 500)) {
       return;
     }
-    const result = applyContactHit(this.player.hp, enemy.damage);
-    this.player.hp = result.hp;
+    let dmg = enemy.damage;
+    if (this.run.powers.qodanaWeaken) {
+      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, enemy.x, enemy.y);
+      if (d <= UPGRADES.qodanaRadius) {
+        dmg *= UPGRADES.qodanaWeakenMul;
+      }
+    }
+    this.applyPlayerDamage(dmg);
   }
 
   private wireBulletHits(bullet: Bullet): void {
@@ -388,23 +712,75 @@ export class GameScene extends Phaser.Scene {
         }
         bullet.markHit(enemy);
 
+        if (this.run.powers.poison) {
+          const stacks = Math.max(1, this.run.powers.poisonStacks);
+          this.poison.set(enemy, {
+            until: this.time.now + UPGRADES.pycharmPoisonMs * (1 + 0.2 * (stacks - 1)),
+            dps: UPGRADES.pycharmPoisonDps * stacks,
+          });
+        }
+
+        if (this.run.powers.chain) {
+          this.applyChain(enemy, bullet.damage);
+        }
+
+        if (this.run.powers.explodeOnHit) {
+          const stacks = Math.max(1, this.run.powers.explodeStacks);
+          this.pulseExplosion(
+            enemy.x,
+            enemy.y,
+            UPGRADES.rubymineExplosionRadius * (1 + 0.1 * (stacks - 1)),
+            UPGRADES.rubymineExplosionDamage * stacks,
+          );
+        }
+
+        let bonus = 0;
+        if (this.markedEnemy === enemy) {
+          bonus = bullet.damage * (UPGRADES.youtrackBonusDamage - 1);
+        }
+        if (bonus > 0) {
+          enemy.hp -= bonus;
+        }
+
         const hit = applyBulletHit(bullet, enemy);
         if (hit.bulletGone) {
           this.combat.forgetBullet(bullet);
         }
         if (hit.killed) {
-          this.spawn.removeEntity(enemy);
-          const kill = registerKill(this.run);
-          this.run = kill.state;
-          if (kill.leveledUp) {
-            this.openUpgradeSelect();
-          } else {
-            this.run.phase = 'playing';
-          }
+          // Body already destroyed by applyBulletHit — finish bookkeeping + FX.
+          this.finishKill(enemy, enemy.x, enemy.y);
         } else {
           enemy.syncHealthBar();
         }
       });
+    }
+  }
+
+  private applyChain(from: Enemy, damage: number): void {
+    const radius = UPGRADES.ideaChainRadius;
+    let best: Enemy | null = null;
+    let bestScore = this.run.powers.smartTarget ? -1 : Number.POSITIVE_INFINITY;
+    for (const entry of this.spawn.getLiveEnemies()) {
+      if (entry.entity === from || !entry.entity.body.active) {
+        continue;
+      }
+      const d = Phaser.Math.Distance.Between(from.x, from.y, entry.entity.x, entry.entity.y);
+      if (d > radius) {
+        continue;
+      }
+      if (this.run.powers.smartTarget) {
+        const score = entry.entity.hp + entry.entity.damage * 2;
+        if (score > bestScore) {
+          bestScore = score;
+          best = entry.entity;
+        }
+      } else if (d < bestScore) {
+        bestScore = d;
+        best = entry.entity;
+      }
+    }
+    if (best) {
+      this.hurtEnemy(best, damage * UPGRADES.ideaChainDamageFactor);
     }
   }
 
@@ -440,8 +816,16 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.systemsShutdown = true;
+    this.arena?.destroy();
+    this.arena = undefined;
+    this.killFx?.destroy();
+    this.killFx = undefined;
     this.drone?.destroy();
     this.drone = null;
+    for (const a of this.agents) {
+      a.destroy();
+    }
+    this.agents = [];
     this.combat?.destroy();
     this.spawn?.destroy();
     this.hud?.destroy();
@@ -450,5 +834,7 @@ export class GameScene extends Phaser.Scene {
     this.controlsHint = undefined;
     this.fullscreen?.destroy();
     this.fullscreen = undefined;
+    this.menuBtn?.remove();
+    this.menuBtn = undefined;
   }
 }

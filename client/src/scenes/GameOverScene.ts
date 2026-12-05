@@ -1,22 +1,19 @@
 /**
- * GameOverScene — neon result + save; always laid out for forced landscape.
+ * GameOverScene — result panel is HTML above the canvas.
  */
 import Phaser from 'phaser';
 import { submitRun } from '../api/client';
-import { NEON, neonMono, neonPixel, paintNeonBackdrop } from '../config/theme';
+import { NEON } from '../config/theme';
 import { ensureLandscape } from '../ui/forceLandscape';
+import { getGameHost } from '../ui/domHost';
 import { readStoredNickname } from '../ui/NicknameInput';
 import type { RunResult } from './GameScene';
 
 export class GameOverScene extends Phaser.Scene {
   private result: RunResult | undefined;
-  private statusText: Phaser.GameObjects.Text | undefined;
-  private titleText: Phaser.GameObjects.Text | undefined;
-  private statsLine: Phaser.GameObjects.Text | undefined;
-  private saveBtn: Phaser.GameObjects.Text | undefined;
-  private againBtn: Phaser.GameObjects.Text | undefined;
-  private menuBtn: Phaser.GameObjects.Text | undefined;
-  private backdrop: Phaser.GameObjects.Container | undefined;
+  private panel: HTMLElement | undefined;
+  private statusText: HTMLElement | undefined;
+  private saveBtn: HTMLButtonElement | undefined;
   private submitting = false;
   private submitted = false;
   private nickname = '';
@@ -36,7 +33,6 @@ export class GameOverScene extends Phaser.Scene {
 
   create(): void {
     ensureLandscape(this.game);
-
     this.scene.stop('Menu');
     this.scene.stop('Game');
     this.scene.stop('Upgrade');
@@ -44,18 +40,12 @@ export class GameOverScene extends Phaser.Scene {
 
     this.nickname = this.resolveNickname();
     this.buildUi();
-    this.layout();
 
-    this.scale.on('resize', this.onResize, this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.scale.off('resize', this.onResize, this);
-      this.titleText = undefined;
-      this.statsLine = undefined;
+      this.panel?.remove();
+      this.panel = undefined;
       this.statusText = undefined;
       this.saveBtn = undefined;
-      this.againBtn = undefined;
-      this.menuBtn = undefined;
-      this.backdrop = undefined;
     });
 
     if (this.nickname.length >= 1) {
@@ -65,134 +55,56 @@ export class GameOverScene extends Phaser.Scene {
     }
   }
 
-  private onResize(gameSize: Phaser.Structs.Size): void {
-    if (gameSize.width < 2 || gameSize.height < 2) {
-      return;
-    }
-    this.cameras.main.setSize(gameSize.width, gameSize.height);
-    this.layout();
-  }
-
   private buildUi(): void {
     const saved = this.result?.saved === true;
     const title = saved ? 'DEADLINE SAVED' : 'BUILD FAILED';
-    const titleColor = saved ? NEON.lime : NEON.hot;
-    const glow = saved ? 'lime' : 'hot';
     const kills = this.result?.kills ?? 0;
     const score = Math.floor(this.result?.score ?? 0);
     const timeLeft = Math.max(0, Math.floor(this.result?.timeLeft ?? 0));
+    const pilot = this.nickname.length > 0 ? this.nickname : 'NO NAME';
 
-    this.titleText = this.add
-      .text(0, 0, title, neonPixel({ fontSize: '22px', color: titleColor }, glow))
-      .setOrigin(0.5);
-
-    this.statsLine = this.add
-      .text(
-        0,
-        0,
-        `${this.nickname}\nKILLS ${kills}   SCORE ${score}   TIME LEFT ${timeLeft}S`,
-        neonMono({
-          fontSize: '18px',
-          color: NEON.ink,
-          align: 'center',
-          lineSpacing: 8,
-        }),
-      )
-      .setOrigin(0.5);
-
-    this.statusText = this.add
-      .text(0, 0, '', neonMono({ fontSize: '15px', color: NEON.muted }))
-      .setOrigin(0.5);
-
-    this.saveBtn = this.add
-      .text(
-        0,
-        0,
-        'SAVE RUN',
-        neonPixel(
-          {
-            fontSize: '13px',
-            color: NEON.bg,
-            backgroundColor: NEON.cyan,
-            padding: { x: 20, y: 12 },
-          },
-          'cyan',
-        ),
-      )
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-    this.saveBtn.on('pointerdown', () => {
+    const root = document.createElement('div');
+    root.className = 'kb-over';
+    root.innerHTML = `
+      <h2 style="color:${saved ? NEON.lime : NEON.hot};text-shadow:0 0 12px ${saved ? NEON.lime : NEON.hot}">${title}</h2>
+      <p class="stats"></p>
+      <p class="status" data-status></p>
+      <div class="actions">
+        <button type="button" class="kb-btn" data-save>SAVE RUN</button>
+        <button type="button" class="kb-btn kb-btn-lime" data-again>PLAY AGAIN</button>
+        <button type="button" class="kb-btn" data-menu>MENU</button>
+      </div>
+    `;
+    const stats = root.querySelector('.stats');
+    if (stats) {
+      stats.textContent = `PILOT  ${pilot}\nKILLS  ${kills}    SCORE  ${score}    TIME  ${timeLeft}S`;
+    }
+    const status = root.querySelector('[data-status]');
+    const save = root.querySelector('[data-save]');
+    const again = root.querySelector('[data-again]');
+    const menu = root.querySelector('[data-menu]');
+    if (!(status instanceof HTMLElement) || !(save instanceof HTMLButtonElement)) {
+      return;
+    }
+    this.statusText = status;
+    this.saveBtn = save;
+    save.addEventListener('click', () => {
       void this.onSave(this.nickname);
     });
-
-    this.againBtn = this.add
-      .text(
-        0,
-        0,
-        'PLAY AGAIN',
-        neonPixel(
-          {
-            fontSize: '13px',
-            color: NEON.bg,
-            backgroundColor: NEON.lime,
-            padding: { x: 16, y: 10 },
-          },
-          'lime',
-        ),
-      )
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-    this.againBtn.on('pointerdown', () => {
+    again?.addEventListener('click', () => {
       ensureLandscape(this.game);
+      this.panel?.remove();
       this.scene.stop('GameOver');
       this.scene.start('Game');
     });
-
-    this.menuBtn = this.add
-      .text(
-        0,
-        0,
-        'MENU',
-        neonPixel(
-          {
-            fontSize: '11px',
-            color: NEON.cyan,
-            backgroundColor: NEON.panel,
-            padding: { x: 14, y: 8 },
-          },
-          'cyan',
-        ),
-      )
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
-    this.menuBtn.on('pointerdown', () => {
+    menu?.addEventListener('click', () => {
       ensureLandscape(this.game);
+      this.panel?.remove();
       this.scene.stop('GameOver');
       this.scene.start('Menu');
     });
-  }
-
-  private layout(): void {
-    const { width, height } = this.scale;
-    const saved = this.result?.saved === true;
-
-    this.backdrop?.destroy(true);
-    this.backdrop = paintNeonBackdrop(this, {
-      frameColor: saved ? 0x39ff14 : 0xff3366,
-      framePad: 2,
-    });
-
-    const titlePx = Math.max(14, Math.min(22, Math.floor(width / 28)));
-    const bodyPx = Math.max(14, Math.min(18, Math.floor(width / 48)));
-    this.titleText?.setStyle({ fontSize: `${titlePx}px` });
-    this.statsLine?.setStyle({ fontSize: `${bodyPx}px` });
-
-    this.titleText?.setPosition(width / 2, height * 0.16);
-    this.statsLine?.setPosition(width / 2, height * 0.34);
-    this.statusText?.setPosition(width / 2, height * 0.48);
-    this.saveBtn?.setPosition(width / 2, height * 0.62);
-    this.againBtn?.setPosition(width / 2, height * 0.76);
-    this.menuBtn?.setPosition(width / 2, height * 0.88);
+    this.panel = root;
+    getGameHost().appendChild(root);
   }
 
   private resolveNickname(): string {
@@ -224,6 +136,10 @@ export class GameOverScene extends Phaser.Scene {
         saved: this.result.saved === true,
       });
       this.submitted = true;
+      if (this.saveBtn) {
+        this.saveBtn.textContent = 'SAVED';
+        this.saveBtn.disabled = true;
+      }
       this.setStatus(`SAVED AS ${nickname}`, NEON.lime);
     } catch (err) {
       this.submitting = false;
@@ -233,9 +149,10 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   private setStatus(text: string, color: string): void {
-    if (!this.sys.isActive() || !this.statusText?.active) {
+    if (!this.statusText) {
       return;
     }
-    this.statusText.setText(text).setColor(color);
+    this.statusText.textContent = text;
+    this.statusText.style.color = color;
   }
 }

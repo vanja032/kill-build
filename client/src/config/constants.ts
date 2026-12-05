@@ -30,13 +30,15 @@ export const PLAYER = {
 } as const;
 
 export const PROGRESSION = {
-  /** Q-002 draft: kills needed per level-up. */
-  killsPerLevel: 8,
+  /** Kills needed per level-up (early game). Draft — slower booth pacing. */
+  killsPerLevel: 7,
+  /** Extra kills required per level after the first few. */
+  killsPerLevelScale: 0.85,
 } as const;
 
 export const DEADLINE = {
   /** Q-003 draft: fill added per kill toward 1.0. */
-  fillPerKill: 0.04,
+  fillPerKill: 0.035,
 } as const;
 
 export const SCORING = {
@@ -52,26 +54,73 @@ export const TOUCH = {
   maxRadius: 120,
 } as const;
 
-/** Draft upgrade stack tunables (MVP-5) — lock after playtest. */
+/** Draft spawn / difficulty curve — scale by player level + elapsed time. */
+export const SPAWN = {
+  baseIntervalMs: 900,
+  minIntervalMs: 340,
+  /** Interval shrink per player level. */
+  intervalPerLevelMs: 70,
+  /** Extra shrink per elapsed minute. */
+  intervalPerMinuteMs: 90,
+  maxLive: 56,
+  seedBugs: 5,
+  seedTechDebt: 2,
+} as const;
+
+/** Draft upgrade / power tunables. */
 export const UPGRADES = {
-  maxStack: 3,
-  /** IDEA: pierceLeft on player bullets = stack level. */
-  ideaPiercePerStack: 1,
-  /** CLion: multiply base fireRateMs by this^stack (lower = faster). */
-  clionFireRateFactor: 0.88,
-  /** CLion: multiply base moveSpeed by this^stack. */
-  clionMoveSpeedFactor: 1.08,
   junie: {
     size: 18,
     color: 0xff2bd6,
     orbitRadius: 58,
     orbitSpeed: 2.4,
     damage: 1,
-    /**
-     * Base drone fire interval once armed (stack ≥ 2).
-     * Divided by (stack − 1).
-     */
+    contactCooldownMs: 380,
     fireRateMs: 520,
     bulletSpeed: 440,
   },
+  air: {
+    maxAgents: 4,
+    size: 14,
+    color: 0x39ff14,
+    speed: 220,
+    damage: 1,
+    fireRateMs: 700,
+    bulletSpeed: 400,
+  },
+  clionFireRateFactor: 0.85,
+  clionMoveSpeedFactor: 1.12,
+  clionOverdriveFireFactor: 0.55,
+  clionOverdriveMs: 2500,
+  clionOverdriveCooldownMs: 9000,
+  ideaPierce: 1,
+  ideaChainRadius: 90,
+  ideaChainDamageFactor: 0.6,
+  pycharmPoisonDps: 0.35,
+  pycharmPoisonMs: 2400,
+  webstormAuraRadius: 78,
+  webstormAuraDps: 0.5,
+  riderCritChance: 0.18,
+  riderCritMult: 2,
+  riderCritChanceStep: 0.1,
+  riderCritMultStep: 0.35,
+  datagripFillBonus: 0.02,
+  golandExtraShots: 1,
+  rustroverDamageTaken: 0.82,
+  phpstormBurstCount: 3,
+  phpstormBurstGapMs: 55,
+  rubymineExplosionRadius: 70,
+  rubymineExplosionDamage: 2,
+  teamcityPulseRadius: 110,
+  teamcityPulseDamage: 2,
+  teamcityPulseMs: 6500,
+  youtrackBonusDamage: 1.5,
+  qodanaWeakenMul: 0.75,
+  qodanaRadius: 100,
+  resharperDamageBonus: 1,
+  dotmemoryRegenPerSec: 0.2,
+  dottraceCooldownFactor: 0.75,
+  dotcoverDirections: 4,
+  toolboxHeal: 2,
+  toolboxShield: 2,
 } as const;

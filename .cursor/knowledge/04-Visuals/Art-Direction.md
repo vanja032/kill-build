@@ -4,10 +4,11 @@ tags: [visuals, art]
 
 # Art Direction
 
-MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with neon strokes.
+MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with neon strokes. Sprite slots are reserved under `client/public/assets/` ([[Asset-Registry]]); drop a PNG into the matching path before wiring a loader.
 
 | Entity | Placeholder |
 |--------|-------------|
+| Bullet | 8-frame cyan pixel loop (`frame_01`–`frame_08`, points right, rotates with velocity) |
 | Player | Cyan cube + yellow nose |
 | Bug | Hot-pink cube |
 | Tech Debt | Dark cube + violet stroke |
@@ -19,6 +20,10 @@ MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with
 - Palette: deep void `#05060a`, cyan `#00f0ff`, magenta `#ff2bd6`, lime `#39ff14`, hot `#ff3366`
 - Shared tokens: `client/src/config/theme.ts` (`NEON`, `paintNeonBackdrop`, `neonPixel` / `neonMono`)
 - Hard edges (no soft radius on DOM chrome), grid floors, corner ticks, glow shadows
+
+In-run arena: animated neon void (`visuals/ArenaBackdrop`) — scrolling circuit grid, soft blooms, data motes, code-rain streaks, circuit hubs, ambient pulse rings, dual scan sweeps, pulsing corner ticks. Kept light for mobile.
+
+Kill FX (`visuals/KillFx`): short neon shard burst + expanding ring on every enemy death (contact/hurt and bullet paths), tinted by enemy kind.
 
 Tone: arcade survival shooter, JetBrains product education on upgrade cards — not a full branded marketing site UI.
 

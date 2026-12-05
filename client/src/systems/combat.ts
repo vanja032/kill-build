@@ -1,6 +1,5 @@
 /**
- * CombatSystem — auto-fire along facing; shots inherit player velocity so they
- * leave cleanly instead of vibrating next to a moving body.
+ * CombatSystem — auto-fire along facing; supports parallel / multidir / burst.
  */
 import Phaser from 'phaser';
 import { Bullet, BULLET } from '../entities/Bullet';
@@ -12,16 +11,25 @@ export interface CombatPlayer {
   damage: number;
   facingX: number;
   facingY: number;
-  /** Current movement velocity — added to shot so muzzle stays locked while moving. */
   vx: number;
   vy: number;
   pierceLeft?: number;
+  /** Extra parallel shots beside the main aim (GoLand). */
+  parallelExtra?: number;
+  /** Multidirectional spokes (dotCover). 1 = aim only. */
+  multidir?: number;
+  /** Shots per trigger (PhpStorm). */
+  burstCount?: number;
 }
 
 export class CombatSystem {
   private cooldownMs = 0;
   private fireRateMs: number;
   private readonly bullets: Bullet[] = [];
+  private burstLeft = 0;
+  private burstGapMs = 0;
+  private burstFacingX = 1;
+  private burstFacingY = 0;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -42,19 +50,70 @@ export class CombatSystem {
     this.bullets.push(bullet);
   }
 
-  update(deltaMs: number, player: CombatPlayer): Bullet | null {
+  update(deltaMs: number, player: CombatPlayer): Bullet[] {
     this.cooldownMs = Math.max(0, this.cooldownMs - deltaMs);
     this.cullOutOfBounds();
+    const spawned: Bullet[] = [];
+
+    if (this.burstLeft > 0) {
+      this.burstGapMs -= deltaMs;
+      if (this.burstGapMs <= 0) {
+        this.burstLeft -= 1;
+        this.burstGapMs = 55;
+        spawned.push(
+          ...this.spawnPattern(player, this.burstFacingX, this.burstFacingY),
+        );
+      }
+      return spawned;
+    }
 
     const aimLen = Math.hypot(player.facingX, player.facingY);
     if (this.cooldownMs > 0 || aimLen < 0.001) {
-      return null;
+      return spawned;
     }
 
     this.cooldownMs = this.fireRateMs;
     const nx = player.facingX / aimLen;
     const ny = player.facingY / aimLen;
-    // Clear of the cube — immediate launch, no “stuck on body” frame.
+    const burst = Math.max(1, player.burstCount ?? 1);
+    if (burst > 1) {
+      this.burstLeft = burst - 1;
+      this.burstGapMs = 55;
+      this.burstFacingX = nx;
+      this.burstFacingY = ny;
+    }
+    spawned.push(...this.spawnPattern(player, nx, ny));
+    return spawned;
+  }
+
+  private spawnPattern(player: CombatPlayer, nx: number, ny: number): Bullet[] {
+    const out: Bullet[] = [];
+    const dirs = Math.max(1, player.multidir ?? 1);
+    if (dirs <= 1) {
+      out.push(this.spawnOne(player, nx, ny));
+      const extra = player.parallelExtra ?? 0;
+      if (extra > 0) {
+        const ang = Math.atan2(ny, nx);
+        for (let i = 1; i <= extra; i += 1) {
+          const spread = 0.22 * i;
+          out.push(this.spawnOne(player, Math.cos(ang + spread), Math.sin(ang + spread)));
+          if (i < extra || extra > 1) {
+            out.push(this.spawnOne(player, Math.cos(ang - spread), Math.sin(ang - spread)));
+          }
+        }
+      }
+      return out;
+    }
+
+    const base = Math.atan2(ny, nx);
+    for (let i = 0; i < dirs; i += 1) {
+      const a = base + (i * Math.PI * 2) / dirs;
+      out.push(this.spawnOne(player, Math.cos(a), Math.sin(a)));
+    }
+    return out;
+  }
+
+  private spawnOne(player: CombatPlayer, nx: number, ny: number): Bullet {
     const muzzle = PLAYER.size * 0.9;
     const bx = player.x + nx * muzzle;
     const by = player.y + ny * muzzle;
@@ -65,11 +124,7 @@ export class CombatSystem {
       player.damage,
       player.pierceLeft ?? 0,
     );
-    // Inherit ship velocity so the shot doesn’t lag/shake relative to movement.
-    bullet.setVelocity(
-      nx * BULLET.speed + player.vx,
-      ny * BULLET.speed + player.vy,
-    );
+    bullet.setVelocity(nx * BULLET.speed + player.vx, ny * BULLET.speed + player.vy);
     this.bullets.push(bullet);
     return bullet;
   }

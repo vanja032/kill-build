@@ -14,8 +14,8 @@ One object for the active session. Scenes and systems read/write this; do not sc
 
 ```ts
 type RunPhase = 'menu' | 'playing' | 'upgrade' | 'gameover'
-type UpgradeId = 'idea' | 'clion' | 'junie'
-type EnemyType = 'bug' | 'techDebt'
+type UpgradeId = string // unique power ids, e.g. 'idea-pierce' | 'junie-orbit'
+type EnemyType = 'bug' | 'techDebt' | 'criticalBug' | 'memoryLeak' | 'productionError' | 'clientRequest' | 'scopeCreep'
 type RunOutcome = 'saved' | 'failed_hp' | 'failed_time'
 
 interface Vec2 {
@@ -32,11 +32,8 @@ interface PlayerState {
   fireRate: number
 }
 
-interface UpgradeLevels {
-  idea: 0 | 1 | 2 | 3
-  clion: 0 | 1 | 2 | 3
-  junie: 0 | 1 | 2 | 3
-}
+/** Acquired unique powers this run (order = unlock history). */
+type AcquiredPowers = UpgradeId[]
 
 interface EnemyState {
   id: string
@@ -65,10 +62,10 @@ interface RunState {
   /** Progress toward next level-up (resets when a card is picked). */
   killsTowardLevel: number
   level: number
-  upgrades: UpgradeLevels
+  acquired: AcquiredPowers
   enemies: EnemyState[]
   bullets: BulletState[]
-  /** Optional orbiting drone when Junie level > 0. */
+  /** Optional orbiting drone when Junie orbit power owned. */
   junieDrone: null | { position: Vec2; fireCooldown: number }
   outcome: null | RunOutcome
 }

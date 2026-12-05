@@ -5,9 +5,43 @@
 
 export type RunOutcome = 'saved' | 'failed_hp' | 'failed_time';
 
-export type UpgradeId = 'idea' | 'clion' | 'junie';
+/** JetBrains product lines used for upgrade chains / icons. */
+export type ProductId =
+  | 'idea'
+  | 'clion'
+  | 'junie'
+  | 'air'
+  | 'pycharm'
+  | 'webstorm'
+  | 'rider'
+  | 'datagrip'
+  | 'goland'
+  | 'rustrover'
+  | 'phpstorm'
+  | 'rubymine'
+  | 'teamcity'
+  | 'youtrack'
+  | 'qodana'
+  | 'resharper'
+  | 'dotmemory'
+  | 'dottrace'
+  | 'dotcover'
+  | 'toolbox';
 
-export type EnemyType = 'bug' | 'techDebt';
+/**
+ * Unique power IDs (one pick = one power). Linear chains use `requires`.
+ * Kept as string so new defs do not force shared package churn every card.
+ */
+export type UpgradeId = string;
+
+export type EnemyType =
+  | 'bug'
+  | 'techDebt'
+  | 'criticalBug'
+  | 'memoryLeak'
+  | 'productionError'
+  | 'clientRequest'
+  | 'scopeCreep';
 
 /** Body for POST /api/runs (camelCase JSON). */
 export interface RunSubmit {
@@ -47,7 +81,7 @@ export interface RunCreated {
 /** Body for GET /api/booth (LAN URLs + QR for phones, D-007). */
 export interface BoothInfo {
   port: number;
-  /** Preferred `http://<lan-ip>:<port>` for the QR code. */
+  /** Player game URL. Same host and port as the booth page that requested it. */
   primaryUrl: string;
   /** All non-internal IPv4 URLs the booth laptop is reachable on. */
   urls: string[];
