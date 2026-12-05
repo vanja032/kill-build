@@ -11,11 +11,13 @@
   },
   "dependencies": {
     "@kill-build/shared": "0.1.0",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^24.6.0",
+    "@types/qrcode": "^1.5.6",
     "tsx": "^4.20.5",
     "typescript": "^5.9.3"
   }

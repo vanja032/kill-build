@@ -4,20 +4,24 @@ tags: [design, controls]
 
 # Controls
 
-Accepted in [[Decision-Log|D-017]] (supersedes [[Decision-Log|D-011]] swipe-only / no-stick).
-
-Landscape canvas (`1280×720`).
+[[Decision-Log|D-020]] halves. Canvas fills the viewport (Scale.RESIZE; any aspect).
 
 | Platform | Move | Aim / face | Shoot |
 |----------|------|------------|-------|
-| Mobile (touch web) | **Right** virtual joystick | **Left** virtual joystick | Automatic **only along facing** |
+| Mobile (touch web) | **Left half** of screen | **Right half** of screen | Automatic **only along facing** |
 | Desktop | WASD | Arrow keys | Automatic **only along facing** |
 
-## Dual sticks
+## Touch halves (invisible)
 
-- Left stick rotates the character (facing). Release keeps the last facing.
-- Right stick moves the character in any direction (analog).
-- Sticks sit in the bottom corners; they do not cover the HUD.
+- No on-screen joystick art. Pads are invisible.
+- Touch anywhere in a half; direction is from the **finger-down point** toward the current finger (classic stick).
+- Slide to change direction; lift to stop / keep last facing (aim).
+- First run shows a short **controls overlay** (tap to dismiss).
+- **Multi-touch:** both halves can be used at once (`activePointers: 4`).
+
+## Fullscreen
+
+Player UI has a **FULLSCREEN** control (top-right). Uses Phaser `scale.startFullscreen` / Fullscreen API from a tap gesture.
 
 ## Related
 

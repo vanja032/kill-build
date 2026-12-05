@@ -40,7 +40,7 @@ Every code file starts with a block comment: what it is, and what it is for. Add
 ```ts
 /**
  * Player — the booth avatar.
- * Moves from touch swipe or keyboard and auto-shoots the nearest enemy.
+ * Moves with dual sticks / WASD+arrows; auto-fires along facing (D-017).
  */
 ```
 

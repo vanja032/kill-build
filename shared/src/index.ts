@@ -43,3 +43,14 @@ export interface ApiError {
 export interface RunCreated {
   id: number;
 }
+
+/** Body for GET /api/booth (LAN URLs + QR for phones, D-007). */
+export interface BoothInfo {
+  port: number;
+  /** Preferred `http://<lan-ip>:<port>` for the QR code. */
+  primaryUrl: string;
+  /** All non-internal IPv4 URLs the booth laptop is reachable on. */
+  urls: string[];
+  /** PNG data URL of the QR encoding `primaryUrl`. */
+  qrDataUrl: string;
+}

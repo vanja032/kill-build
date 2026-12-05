@@ -6,7 +6,7 @@ tags: [home, index]
 
 **Kill bugs. Build power. Ship or die.**
 
-Obsidian vault for the JetBrains booth game: a 2D top-down survival shooter (Enter the Gungeon vibe). Players scan a QR code, play on phone in the browser, and try to save the deadline in 120 seconds.
+Obsidian vault for the JetBrains booth game: a 2D top-down survival shooter (Enter the Gungeon vibe). Players scan a QR code, play on phone in the browser, and try to save the deadline in 120 seconds. **MVP 0–7 is complete**; stretch items are backlog on [[Task-Board]].
 
 ## Navigation
 

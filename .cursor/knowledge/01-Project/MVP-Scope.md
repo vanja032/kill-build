@@ -6,7 +6,7 @@ tags: [project, mvp, scope]
 
 Must-have for booth readiness:
 
-1. Landscape arena + dual sticks (left aim, right move; WASD + arrows on desktop)
+1. Landscape arena + dual sticks (left move, right aim; WASD + arrows on desktop)
 2. Auto-shooting along facing only
 3. Bug + Tech Debt spawning, collisions, HP
 4. Deadline bar + 120 s timer + win/lose screen

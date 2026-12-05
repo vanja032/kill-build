@@ -2,10 +2,11 @@
  * TechDebt — big gray cube enemy (slow, tanky, hits hard).
  */
 import Phaser from 'phaser';
+import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 
 export const TECH_DEBT = {
   size: 56,
-  color: 0x8b949e,
+  color: 0x4a5568,
   /** Draft until balance lock. */
   hp: 5,
   speed: 70,
@@ -14,18 +15,24 @@ export const TECH_DEBT = {
 
 export class TechDebt {
   readonly body: Phaser.GameObjects.Rectangle;
+  readonly maxHp: number;
   hp: number;
   readonly speed: number;
   readonly damage: number;
+  private readonly healthBar: EnemyHealthBar;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
+    this.maxHp = TECH_DEBT.hp;
     this.hp = TECH_DEBT.hp;
     this.speed = TECH_DEBT.speed;
     this.damage = TECH_DEBT.damage;
     this.body = scene.add.rectangle(x, y, TECH_DEBT.size, TECH_DEBT.size, TECH_DEBT.color);
+    this.body.setStrokeStyle(2, 0xb44dff, 0.85);
     scene.physics.add.existing(this.body);
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
     physicsBody.setAllowGravity(false);
+    this.healthBar = new EnemyHealthBar(scene, TECH_DEBT.size);
+    this.syncHealthBar();
   }
 
   get x(): number {
@@ -46,7 +53,13 @@ export class TechDebt {
     this.setVelocity(Math.cos(angle) * this.speed, Math.sin(angle) * this.speed);
   }
 
+  /** Keep the floating HP bar glued above the cube. */
+  syncHealthBar(): void {
+    this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+  }
+
   destroy(): void {
+    this.healthBar.destroy();
     this.body.destroy();
   }
 }

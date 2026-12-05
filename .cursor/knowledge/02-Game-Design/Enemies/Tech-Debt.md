@@ -6,7 +6,7 @@ tags: [design, enemy]
 
 | Field | Value |
 |-------|-------|
-| Look | Big gray cube |
+| Look | Big gray cube + floating HP bar above |
 | Behavior | Slow, tanky, hits hard |
 | Role | High-threat single target |
 

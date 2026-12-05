@@ -4,15 +4,21 @@ tags: [visuals, art]
 
 # Art Direction
 
-MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders.
+MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with neon strokes.
 
 | Entity | Placeholder |
 |--------|-------------|
-| Player | Colored cube |
-| Bug | Small red cube |
-| Tech Debt | Big gray cube |
+| Player | Cyan cube + yellow nose |
+| Bug | Hot-pink cube |
+| Tech Debt | Dark cube + violet stroke |
+| Junie drone | Magenta cube |
 
-Stretch: replace with real sprites; keep silhouette/readability for mobile.
+## Neon bit UI
+
+- Fonts: **Press Start 2P** (titles), **Share Tech Mono** (body)
+- Palette: deep void `#05060a`, cyan `#00f0ff`, magenta `#ff2bd6`, lime `#39ff14`, hot `#ff3366`
+- Shared tokens: `client/src/config/theme.ts` (`NEON`, `paintNeonBackdrop`, `neonPixel` / `neonMono`)
+- Hard edges (no soft radius on DOM chrome), grid floors, corner ticks, glow shadows
 
 Tone: arcade survival shooter, JetBrains product education on upgrade cards — not a full branded marketing site UI.
 

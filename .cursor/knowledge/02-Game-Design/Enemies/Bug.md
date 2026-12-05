@@ -6,7 +6,7 @@ tags: [design, enemy]
 
 | Field | Value |
 |-------|-------|
-| Look | Small red cube |
+| Look | Small red cube + floating HP bar above |
 | Behavior | Fast, low HP, comes in swarms |
 | Role | Volume / pressure filler |
 

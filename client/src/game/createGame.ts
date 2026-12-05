@@ -1,23 +1,44 @@
 /**
- * Phaser.Game factory — Arcade physics, landscape FIT scale, top-down (no gravity).
+ * Phaser.Game factory — size controlled by forceLandscape / window (always landscape play surface).
  */
 import Phaser from 'phaser';
-import { GAME } from '../config/constants';
 import { MenuScene } from '../scenes/MenuScene';
 import { GameScene } from '../scenes/GameScene';
 import { UpgradeScene } from '../scenes/UpgradeScene';
 import { GameOverScene } from '../scenes/GameOverScene';
 
+function initialSize(): { width: number; height: number } {
+  const w = window.innerWidth || 1280;
+  const h = window.innerHeight || 720;
+  // Start in landscape logical size even if the phone is currently portrait.
+  if (h > w) {
+    return { width: h, height: w };
+  }
+  return { width: w, height: h };
+}
+
 export function createGame(parent: string): Phaser.Game {
+  const size = initialSize();
   const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
     parent,
-    backgroundColor: '#0b0f14',
+    backgroundColor: '#05060a',
+    expandParent: true,
+    input: {
+      activePointers: 4,
+    },
     scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: GAME.width,
-      height: GAME.height,
+      // NONE + explicit resize: CSS rotate breaks getBoundingClientRect-based RESIZE.
+      mode: Phaser.Scale.NONE,
+      width: size.width,
+      height: size.height,
+      autoRound: false,
+      fullscreenTarget: parent,
+    },
+    render: {
+      antialias: true,
+      roundPixels: false,
+      powerPreference: 'high-performance',
     },
     physics: {
       default: 'arcade',
@@ -30,7 +51,6 @@ export function createGame(parent: string): Phaser.Game {
   };
 
   const game = new Phaser.Game(config);
-  // Dev/test hook for Playwright and booth debugging.
   (globalThis as unknown as { __killBuildGame?: Phaser.Game }).__killBuildGame = game;
   return game;
 }

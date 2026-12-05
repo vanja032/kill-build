@@ -8,8 +8,22 @@ Contract: [[Decision-Log|D-009]]. Same origin: [[Decision-Log|D-007]]. Body limi
 
 | Method | Path | Success | Failure |
 |--------|------|---------|---------|
+| `GET` | `/api/booth` | `200` [[Local-Deployment|BoothInfo]] | `500` `{ "error" }` |
 | `POST` | `/api/runs` | `201` `{ "id" }` | `400` `{ "error" }` |
 | `GET` | `/api/stats` | `200` stats object | `500` `{ "error" }` |
+
+## `GET /api/booth`
+
+```json
+{
+  "port": 3000,
+  "primaryUrl": "http://192.168.x.x:3000",
+  "urls": ["http://192.168.x.x:3000"],
+  "qrDataUrl": "data:image/png;base64,…"
+}
+```
+
+LAN IPv4 from `os.networkInterfaces()` (private ranges first). QR encodes `primaryUrl` (player game root `/`). Consumed by the **booth host page** (`/booth`), not the player Menu.
 
 ## `POST /api/runs`
 
@@ -33,7 +47,7 @@ Stored in [[Database]] as `time_left`. Extra fields are ignored. Missing or inva
 }
 ```
 
-`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "nickname", "score", "saved" }`. The MVP UI shows total saved and high score. The array is part of the contract so the stretch board does not change the route.
+`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "nickname", "score", "saved" }`. Menu shows total saved and high score (MVP-6). GameOver posts via `client/src/api/client.ts`. The `top10` array is part of the contract so the stretch board does not change the route.
 
 ## Related
 

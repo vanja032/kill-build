@@ -16,25 +16,29 @@ Rules: [[Coding-Standards]]. One file, one job. No second copy of a scene, entit
 
 ```text
 client/
-├── index.html
-├── vite.config.ts
+├── index.html           # player Phaser game
+├── booth.html           # laptop / big-screen host UI (QR)
+├── vite.config.ts       # MPA: main + booth
 └── src/
-    ├── main.ts          # boot only
+    ├── main.ts          # player boot
+    ├── booth.ts         # host page boot (no Phaser)
     ├── game/            # Phaser.Game config
+    ├── api/             # relative `/api` fetch helpers (D-007)
     ├── scenes/          # Menu, Game, Upgrade, GameOver
-    ├── entities/        # Player, Bullet, Bug, TechDebt — one class per file
-    ├── systems/         # input (touch + keyboard), spawning, combat, deadline
-    ├── upgrades/        # idea.ts, clion.ts, junie.ts
-    └── ui/              # HUD, VirtualJoystick, upgrade cards
+    ├── entities/        # Player, Bullet, Bug, TechDebt, JunieDrone
+    ├── systems/         # input, spawning, combat, deadline
+    ├── upgrades/        # catalog, apply, idea, clion, junie
+    ├── config/          # constants, theme, display
+    └── ui/              # HUD, HalfScreenPad, ControlsHint, forceLandscape, NicknameInput, FullscreenToggle
 ```
 
-`scenes/` wires the frame. `systems/` and `entities/` own the behavior. Dual sticks live in `ui/VirtualJoystick` and are driven from `InputSystem` ([[Controls]], [[Decision-Log|D-017]]). Canvas is landscape `1280×720`.
+`scenes/` wires the player frame. Booth host is a separate HTML page. Half-screen pads via `InputSystem` ([[Controls]], [[Decision-Log|D-020]]). Canvas **Scale.NONE** + `forceLandscape` resize (edge-to-edge landscape).
 
-**Live on agent/agent1:** Full arena loop MVP-1…4 with D-017 controls — facing-only fire, left aim / right move sticks. Upgrade pause (MVP-5) not wired yet.
+**Live on main:** **MVP complete (0–7)** — player game + independent `/booth` host QR display.
 
 ## Scene flow
 
-`Menu` → `Game` ⇄ `Upgrade` (pause pick) → `GameOver` → submit run.
+`Menu` (nick + stats) → `Game` ⇄ `Upgrade` → `GameOver` → auto `POST /api/runs`. QR lives on `/booth` only ([[Decision-Log|D-019]]).
 
 Live counters and entities: [[Gameplay-Data]].
 

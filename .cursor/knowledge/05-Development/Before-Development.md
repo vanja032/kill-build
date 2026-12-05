@@ -4,7 +4,7 @@ tags: [dev, readiness]
 
 # Before Development
 
-MVP-0 is **done**: npm workspaces with `shared/`, `client/`, `server/`. Feature work continues from [[Task-Board|MVP-1]].
+**MVP 0–7 is complete.** npm workspaces with `shared/`, `client/`, `server/`. Stretch work follows [[Task-Board]] backlog (S-1…). Booth host: `npm run booth` ([[Local-Deployment]]).
 
 New teammates: follow [[Team-Setup]] first (sibling `<PARENT>` layout, external `link-cursor` outside the repo, no symlink for parent `.cursor`, MCP, Agents).
 
@@ -15,7 +15,7 @@ New teammates: follow [[Team-Setup]] first (sibling `<PARENT>` layout, external 
 - [[Decision-Log|D-008]] — tunable numbers live in one module until the JSON from [[Decision-Log|D-005]] is requested.
 - [[Decision-Log|D-009]] — run and stats JSON contract.
 - [[Decision-Log|D-010]] — Context7, Playwright, and other MCPs.
-- [[Decision-Log|D-017]] — landscape `1280×720`; left stick aim, right stick move; facing-only auto-fire. (D-011 superseded.)
+- [[Decision-Log|D-017]] / [[Decision-Log|D-020]] — landscape `1280×720`; left stick move, right stick aim; facing-only auto-fire. (D-011 superseded.)
 - [[Decision-Log|D-013]] — live [[Gameplay-Data|RunState]] on client; persist only finished [[API|RunSubmit]].
 - [[Decision-Log|D-014]] — **TypeScript only** for client and server app code (`strict`, ESM). Rule `typescript.mdc`.
 - Physics is Phaser Arcade. Matter is out of scope. Placeholders stay rectangles ([[Art-Direction]]).

@@ -4,19 +4,92 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>KILL//BUILD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      :root {
+        --neon-bg: #05060a;
+        --neon-cyan: #00f0ff;
+        --neon-magenta: #ff2bd6;
+        --neon-lime: #39ff14;
+        --neon-ink: #e8f7ff;
+        --neon-muted: #6b7a99;
+        --neon-panel: #0a1020;
+        --neon-hot: #ff3366;
+        --font-pixel: 'Press Start 2P', monospace;
+        --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+      }
+
       html,
-      body,
-      #game-container {
+      body {
         margin: 0;
         width: 100%;
         height: 100%;
+        height: 100dvh;
         overflow: hidden;
-        background: #0b0f14;
+        background: var(--neon-bg);
         touch-action: none;
+        overscroll-behavior: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      #game-container {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0, 240, 255, 0.08), transparent 55%),
+          radial-gradient(ellipse 60% 50% at 80% 100%, rgba(255, 43, 214, 0.07), transparent 50%),
+          var(--neon-bg);
+        touch-action: none;
+        isolation: isolate;
+      }
+
+      /*
+        Always-horizontal play surface (Menu → Game → Upgrade → GameOver).
+        Portrait: layout vh×vw then rotate 90° so every screen is landscape.
+        Media query = first paint before JS; .force-landscape = JS toggle.
+      */
+      @media (orientation: portrait) {
+        #game-container {
+          inset: auto;
+          top: 50%;
+          left: 50%;
+          width: 100dvh;
+          height: 100dvw;
+          transform: translate(-50%, -50%) rotate(90deg);
+          transform-origin: center center;
+        }
+      }
+
+      #game-container.force-landscape {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        width: 100dvh;
+        height: 100dvw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
+
+      #game-container canvas {
+        display: block;
+        touch-action: none;
+        image-rendering: pixelated;
       }
     </style>
   </head>

@@ -6,6 +6,120 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Booth polish: Junie arming, stable visuals, upgrade fit
+
+- What shipped: Player hull+nose in one Container; Junie drone parented to player (no orbit jitter). Junie Lv1 = orbit only; Lv2+ = shoot (`Junie Armed` card). Responsive UpgradeScene (no phone overflow). Menu/GameOver scene-reuse teardown; MENU/`ended` gate. Cyan-only light grid; bullets inherit velocity. Neon booth MVP UX otherwise complete (force landscape, half pads, camera-follow arena, `/booth` QR).
+- Notes touched: [[Junie]], [[Upgrade-System]], [[Combat]], [[Player]], [[UI-UX]], [[Testing]], this log.
+- Still open: Q-001–Q-003 (draft score/kills/deadline numbers).
+
+## 2026-12-05 — No wrap + smoother move/aim + brighter grid
+
+- What shipped: Removed edge teleport; collide world bounds. Pads use finger-down origin. No body rotation (nose only). Bullets muzzle-offset + faster/clearer. Neon checker grid more visible.
+- Notes touched: [[Player]], [[Controls]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Camera-follow large arena
+
+- What shipped: World ~3× viewport; camera `startFollow` keeps player centered; pads use screen-space coords; spawn/bullets use world bounds. Controls unchanged.
+- Notes touched: [[Player]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Force landscape whole flow
+
+- What shipped: `ensureLandscape` on Menu/Game/Upgrade/GameOver; host class before boot; portrait CSS media query; GameOver landscape layout + resize.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Force landscape on open
+
+- What shipped: `forceLandscape.ts` — CSS rotate when portrait + Phaser pointer remap; `orientation.lock` on Start/FS/first tap.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — UI polish (Playwright audit)
+
+- What shipped: Flush neon frame (no fake letterbox inset); HUD redrawn with Graphics (fixed misaligned bars); responsive menu type + compact nick form; ControlsHint scales to viewport.
+- Notes touched: this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Edge-to-edge RESIZE (drop fixed 16:9)
+
+- What shipped: Phaser Scale.RESIZE `100%` parent — arena/UI stretch to viewport edges. Spawn/HUD/pads/arena relayout on resize. `GAME.arenaInset` instead of fixed 1280×720.
+- Notes touched: [[UI-UX]], [[Controls]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Player arena edge wrap
+
+- What shipped: Player no longer collides with world bounds; crossing an edge wraps to the opposite side.
+- Notes touched: [[Player]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Scale FIT (stop vertical HUD crop)
+
+- What shipped: Switched Phaser scale ENVELOP → FIT. Wide landscape phones were cropping top/bottom so arena/UI fell off-screen.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Neon bit UI pass
+
+- What shipped: Shared `theme.ts` (Press Start 2P / Share Tech Mono, cyan–magenta–lime). Restyled Menu, HUD, ControlsHint, Upgrade, GameOver, DOM nick/fullscreen, booth host; neon strokes on cubes/arena grid.
+- Notes touched: [[Art-Direction]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Invisible half-screen pads + controls tip
+
+- What shipped: Removed visible joysticks. `HalfScreenPad` steers from each half’s center toward the finger. `ControlsHint` overlay at run start. Removed `VirtualJoystick`.
+- Notes touched: [[Controls]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — D-020 left move / right aim
+
+- What shipped: Swapped stick roles — left = move, right = facing. Desktop WASD/arrows unchanged. [[Decision-Log|D-020]].
+- Notes touched: [[Controls]], [[Decision-Log]], [[UI-UX]], [[MVP-Scope]], [[Task-Board]], [[Roadmap]], [[Before-Development]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — Mobile: dual-touch sticks, ENVELOP fill, fullscreen
+
+- What shipped: `activePointers: 4` + per-stick pointer ids; larger sticks; scale ENVELOP + full-page CSS; FULLSCREEN toggle on Menu/Game. Menu Start already DOM.
+- Notes touched: [[Controls]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003. Retest both thumbs + fullscreen on a real phone (iOS FS may be limited).
+
+## 2026-12-05 — Separate /booth host UI (D-019)
+
+- What shipped: Standalone `booth.html` + `booth.ts` at `/booth` (QR + stats). Player Menu no longer shows QR. Vite MPA + Express `/booth` route. [[Decision-Log|D-019]].
+- Notes touched: [[UI-UX]], [[Local-Deployment]], [[API]], [[Game-Architecture]], [[Decision-Log]], README, this log.
+- Still open: Q-001–Q-003. Confirm phone scan against `/booth` display before the event.
+
+## 2026-12-05 — MVP complete: MVP-7 booth QR + knowledge sync
+
+- What shipped: `GET /api/booth` (LAN URLs + QR PNG via `qrcode`), Menu `BoothQr`, `npm run booth`, README booth section. [[Decision-Log|D-018]] nickname on Menu. Knowledge vault aligned to MVP 0–7.
+- Notes touched: [[Task-Board]], [[Roadmap]], [[Local-Deployment]], [[API]], [[Game-Architecture]], [[UI-UX]], [[Testing]], [[Decision-Log]], [[Gameplay-Loop]], [[Asset-Registry]], [[Before-Development]], README, this log.
+- Still open: Q-001–Q-003 (balance). Stretch S-1…S-4 backlog.
+
+## 2026-12-05 — Nickname on Menu (not GameOver)
+
+- What shipped: DOM nickname lives on Menu; Start requires 1–16 chars; stored in registry + localStorage. GameOver shows nick and auto-saves the run (manual SAVE RUN still available).
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003. Next: MVP-7 QR → phone on local network.
+
+## 2026-12-05 — MVP-6 save run + menu stats
+
+- What shipped: Client `api/client` posts `RunSubmit` and loads stats. GameOver nickname DOM input + SAVE RUN. Menu shows totalSaved + highScore. Server routes already existed; verified via Vite `/api` proxy.
+- Notes touched: [[Task-Board]], [[Roadmap]], [[UI-UX]], [[API]], [[Game-Architecture]], [[Testing]], this log.
+- Still open: Q-001–Q-003. Next: MVP-7 QR → phone on local network.
+
+## 2026-12-05 — MVP-5 upgrade pick (IDEA / CLion / Junie)
+
+- What shipped: Level-up pauses Game and launches UpgradeScene with 3 product cards. `upgrades/*` apply stacks (max 3): IDEA pierce, CLion fire rate + move speed, Junie orbiting drone. Combat reads pierce/fireRate; bullets skip already-hit targets.
+- Notes touched: [[Task-Board]], [[Roadmap]], [[Upgrade-System]], [[Combat]], [[Game-Architecture]], [[Testing]], [[UI-UX]], this log.
+- Still open: Q-001–Q-003. Next: MVP-6 persist runs + stats.
+
+## 2026-12-05 — Per-enemy floating HP bars
+
+- What shipped: Shared `ui/EnemyHealthBar` on Bug and TechDebt. Bars track position each chase tick and refresh fill on bullet hit; destroy with the enemy.
+- Notes touched: [[UI-UX]], [[Bug]], [[Tech-Debt]], [[Game-Architecture]], this log.
+- Still open: Q-001–Q-003. Next: Wave D (MVP-5 upgrades).
+
 ## 2026-12-05 — Sync Agent1 → main; retire Wave stubs
 
 - What shipped: Agent1 is source of truth for MVP-1…4 + D-017. `playwright-visual/` gitignored. Agent2–5 stub trees cleaned and fast-forwarded to `main` after merge.

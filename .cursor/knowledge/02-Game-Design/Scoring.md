@@ -13,7 +13,7 @@ score = kills × 10 + seconds_left × 50
 Time bonus applies **only if** the deadline is saved.
 
 - Faster save → higher score
-- After a run: enter nickname → score saved via API
+- Nickname on Menu ([[Decision-Log|D-018]]); after a run the score auto-saves via API
 
 ## Open decision
 

@@ -1,14 +1,14 @@
 /**
- * InputSystem — dual sticks + keyboard (D-017).
- * Left stick / arrows = aim (facing). Right stick / WASD = move.
+ * InputSystem — invisible half-screen pads + keyboard.
+ * Left half / WASD = move. Right half / arrows = aim (facing).
  */
 import Phaser from 'phaser';
 import { TOUCH } from '../config/constants';
-import { VirtualJoystick } from '../ui/VirtualJoystick';
+import { HalfScreenPad } from '../ui/HalfScreenPad';
 
 export class InputSystem {
-  private readonly moveStick: VirtualJoystick;
-  private readonly aimStick: VirtualJoystick;
+  private readonly movePad: HalfScreenPad;
+  private readonly aimPad: HalfScreenPad;
   private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
   private wasd: {
     up: Phaser.Input.Keyboard.Key;
@@ -21,24 +21,30 @@ export class InputSystem {
   private facingX = 1;
   private facingY = 0;
 
-  constructor(scene: Phaser.Scene) {
-    const { width, height } = scene.scale;
-    const radius = TOUCH.stickRadius;
-    const margin = TOUCH.stickMargin;
+  constructor(private readonly scene: Phaser.Scene) {
+    scene.input.addPointer(3);
+    scene.input.setTopOnly(false);
 
-    this.aimStick = new VirtualJoystick(
+    const { width, height } = scene.scale;
+    const halfW = width / 2;
+
+    this.movePad = new HalfScreenPad(
       scene,
-      margin + radius,
-      height - margin - radius,
-      radius,
+      width * 0.25,
+      height * 0.5,
+      halfW,
+      height,
       TOUCH.deadZone,
+      TOUCH.maxRadius,
     );
-    this.moveStick = new VirtualJoystick(
+    this.aimPad = new HalfScreenPad(
       scene,
-      width - margin - radius,
-      height - margin - radius,
-      radius,
+      width * 0.75,
+      height * 0.5,
+      halfW,
+      height,
       TOUCH.deadZone,
+      TOUCH.maxRadius,
     );
 
     const keyboard = scene.input.keyboard;
@@ -60,9 +66,9 @@ export class InputSystem {
 
   /** Unit vector for movement, or (0,0) when idle. */
   getMoveVector(): { x: number; y: number } {
-    const stick = this.moveStick.getVector();
-    if (stick.x !== 0 || stick.y !== 0) {
-      return normalize(stick.x, stick.y);
+    const pad = this.movePad.getVector();
+    if (pad.x !== 0 || pad.y !== 0) {
+      return normalize(pad.x, pad.y);
     }
     return this.keyboardVector(this.wasd);
   }
@@ -72,9 +78,9 @@ export class InputSystem {
    * Keeps last facing when aim input is released.
    */
   getAimVector(): { x: number; y: number } {
-    const stick = this.aimStick.getVector();
-    if (stick.x !== 0 || stick.y !== 0) {
-      const n = normalize(stick.x, stick.y);
+    const pad = this.aimPad.getVector();
+    if (pad.x !== 0 || pad.y !== 0) {
+      const n = normalize(pad.x, pad.y);
       this.facingX = n.x;
       this.facingY = n.y;
       return n;
@@ -95,9 +101,23 @@ export class InputSystem {
     return Math.atan2(aim.y, aim.x);
   }
 
+  /** Keep half-pads covering the live viewport after Scale.RESIZE. */
+  layout(): void {
+    const { width, height } = this.scene.scale;
+    const halfW = width / 2;
+    this.movePad.layout(width * 0.25, height * 0.5, halfW, height);
+    this.aimPad.layout(width * 0.75, height * 0.5, halfW, height);
+  }
+
+  /** Disable pads while the controls overlay is up (prevents stealing the dismiss tap). */
+  setPadsEnabled(enabled: boolean): void {
+    this.movePad.setEnabled(enabled);
+    this.aimPad.setEnabled(enabled);
+  }
+
   destroy(): void {
-    this.moveStick.destroy();
-    this.aimStick.destroy();
+    this.movePad.destroy();
+    this.aimPad.destroy();
   }
 
   private keyboardVector(

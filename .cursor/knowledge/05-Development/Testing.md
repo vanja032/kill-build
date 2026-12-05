@@ -12,9 +12,8 @@ When a completed task adds a player-visible path, add a checklist row in the sam
 
 ## MVP bar
 
-- Playwright: menu loads ✓; landscape canvas ✓; WASD move + arrow aim ✓; facing-only auto-shoot ✓; Bug/TechDebt spawn + kills ✓; win/lose ✓; upgrade pause offers 3 cards; submit/stats still MVP-6
-- Playwright or API client: `POST /api/runs` then `GET /api/stats` shows the run
-- Phone on booth Wi-Fi (landscape): left/right sticks + QR URL ([[Local-Deployment]])
+- Desk: menu loads ✓; landscape ✓; WASD + arrow aim ✓; facing-only fire ✓; enemies/kills ✓; win/lose ✓; upgrade cards fit 844×390 / 667×375 / portrait-forced (no overflow) ✓; Junie Armed pick after Lv1 ✓; Menu↔Game↔GameOver navigation ✓; `/api/runs` + Menu stats ✓; `GET /api/booth` ✓; `/booth` host page shows QR (player Menu does not)
+- Phone on booth Wi-Fi: scan QR from **`/booth`** after `npm run booth`; dual sticks ([[Local-Deployment]]) — confirm on a real device before the event
 
 ## With the skeleton
 

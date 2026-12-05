@@ -36,8 +36,8 @@ export function createInitialRunState(): RunState {
     player: {
       hp: PLAYER.maxHp,
       maxHp: PLAYER.maxHp,
-      x: GAME.width / 2,
-      y: GAME.height / 2,
+      x: 0,
+      y: 0,
       moveSpeed: PLAYER.moveSpeed,
       damage: PLAYER.damage,
       fireRateMs: PLAYER.fireRateMs,

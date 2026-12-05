@@ -6,12 +6,48 @@ tags: [decisions, adr]
 
 Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 
-## D-017 — Landscape + dual sticks; shoot along facing
+## D-021 — Junie Lv1 companion, Lv2+ armed
 
 - **Date:** 2026-12-05
 - **Status:** accepted
+- **Context:** First Junie pick spawning a shooting drone felt strong and made the orbit cube read as “already a gun.” Wanted a clear second step that only matters after the companion exists.
+- **Decision:** **Junie stack 1** = orbiting companion, **no fire**. **Stack ≥ 2** = drone auto-shoots (card becomes **Junie Armed** when stack is 1). Stack 3 speeds fire rate. Same `UpgradeId: 'junie'`.
+- **Why:** Teaches the product in two beats; arming is gated on already owning the cube.
+- **Consequences:** [[Junie]], [[Upgrade-System]], [[Combat]], `junieCanShoot`, `upgradeCardsForRun`.
+
+## D-020 — Left stick move, right stick aim
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** Playtest preferred conventional twin-stick: move with the left thumb, aim with the right.
+- **Decision:** **Left** virtual stick = move; **right** = facing / aim. Desktop unchanged: WASD move, arrows aim. Facing-only auto-fire stays.
+- **Why:** Matches common shooter muscle memory on landscape phones.
+- **Consequences:** Updates stick sides from [[Decision-Log|D-017]]. [[Controls]], `InputSystem`, MVP-1 wording.
+
+## D-019 — Separate booth host UI vs player game
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** QR on the player Menu cluttered phones and mixed host/player roles.
+- **Decision:** Laptop / TV uses **`/booth`** (`booth.html` + `booth.ts`) for brand + QR + stats. Phones open **`/`** (Phaser). QR encodes the player root URL, not `/booth`.
+- **Why:** One clear scan target on the big screen; player UI stays for play only.
+- **Consequences:** [[Local-Deployment]], [[UI-UX]], Vite MPA input, Express `/booth` route. Removed Menu `BoothQr`.
+
+## D-018 — Nickname on Menu before start
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** End-of-run nickname slowed the booth hand-off and felt like a form after the climax.
+- **Decision:** Nickname is entered on **Menu** (required to start). GameOver auto-saves with that nick (`registry` + `localStorage`). No nickname field on GameOver.
+- **Why:** Faster queue; nick ready before the run.
+- **Consequences:** [[UI-UX]], `MenuScene`, `NicknameInput`, `GameOverScene`.
+
+## D-017 — Landscape + dual sticks; shoot along facing
+
+- **Date:** 2026-12-05
+- **Status:** accepted (stick sides updated by [[Decision-Log|D-020]])
 - **Context:** Booth play needs a horizontal phone layout. D-011 (swipe-only, no on-screen stick, omni auto-aim) no longer matches the desired feel.
-- **Decision:** Game canvas is **landscape** `1280×720`. On-screen **left joystick** sets character facing; **right joystick** moves. Desktop: WASD move, arrow keys aim. Auto-fire continues, but bullets travel **only in the facing direction** (not toward nearest enemy).
+- **Decision:** Game canvas is **landscape** `1280×720`. Dual virtual sticks + facing-only auto-fire. Original stick mapping was left=aim / right=move; **D-020** swapped to left=move / right=aim. Desktop: WASD move, arrow keys aim.
 - **Why:** Twin-stick readability on phones held sideways; aim and move are independent.
 - **Consequences:** Supersedes D-011. [[Controls]], [[Combat]], [[UI-UX]], [[Player]], MVP-1 wording, `VirtualJoystick`, `InputSystem`, `CombatSystem`. D-011 kept in the log as historical.
 

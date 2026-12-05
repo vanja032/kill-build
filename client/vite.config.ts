@@ -1,8 +1,12 @@
 /**
- * Vite config for the Phaser client.
+ * Vite config for the Phaser client + separate booth host page.
  * Proxies /api to the Express server so dev stays same-origin (D-007).
  */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+
+const root = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   server: {
@@ -18,5 +22,11 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: path.resolve(root, 'index.html'),
+        booth: path.resolve(root, 'booth.html'),
+      },
+    },
   },
 });

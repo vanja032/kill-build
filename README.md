@@ -4,17 +4,30 @@ KILL//BUILD — booth survival shooter (Phaser 3 + Express + TypeScript).
 
 ## Run (dev)
 
-```powershell
+```bash
 npm install
 npm run build -w shared
 npm run dev
-# or separately:
-npm run dev:server
-npm run dev:client
 ```
 
 - Client (Vite): http://localhost:5173/ (`/api` proxied to Express)
-- Server: http://0.0.0.0:3000/ (booth: build client, then `npm start`)
+- Server: http://0.0.0.0:3000/
+
+## Booth (phones on LAN)
+
+```bash
+npm run booth
+```
+
+Builds shared + client + server, then serves everything on port **3000**.
+
+| Open on laptop / TV | Phones scan into |
+|---------------------|------------------|
+| `http://<lan-ip>:3000/booth` | `http://<lan-ip>:3000/` (player game) |
+
+Host page shows the QR + live stats. Player UI has no QR. Firewall must allow inbound TCP 3000.
+
+Dev host page: http://localhost:5173/booth.html
 
 ## Team setup
 
@@ -29,9 +42,9 @@ Full guide: [`.cursor/knowledge/05-Development/Team-Setup.md`](./.cursor/knowled
 ## Layout
 
 ```text
-shared/   # @kill-build/shared — RunSubmit / Stats types
+shared/   # @kill-build/shared — RunSubmit / Stats / BoothInfo types
 client/   # Phaser 3 + Vite
-server/   # Express + node:sqlite
+server/   # Express + node:sqlite + QR
 .cursor/  # skills, rules, knowledge
 ```
 

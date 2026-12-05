@@ -1,12 +1,17 @@
 /**
- * Player — booth avatar rectangle with facing angle (D-017).
+ * Player — booth avatar; hull + nose share one physics root so aim never
+ * desyncs from the cube while the camera follows.
  */
 import Phaser from 'phaser';
 import { PLAYER } from '../config/constants';
 
 export class Player {
-  readonly body: Phaser.GameObjects.Rectangle;
-  /** Tip marker so facing direction is readable. */
+  /**
+   * Physics + camera follow target. Visuals are children so they move in lockstep
+   * (separate GOs synced in update() jitter against arcade/camera).
+   */
+  readonly body: Phaser.GameObjects.Container;
+  private readonly hull: Phaser.GameObjects.Rectangle;
   private readonly nose: Phaser.GameObjects.Rectangle;
   moveSpeed: number;
   damage: number;
@@ -20,18 +25,38 @@ export class Player {
     this.damage = PLAYER.damage;
     this.hp = PLAYER.maxHp;
     this.maxHp = PLAYER.maxHp;
-    this.body = scene.add.rectangle(x, y, PLAYER.size, PLAYER.size, PLAYER.color);
+
+    this.hull = scene.add.rectangle(0, 0, PLAYER.size, PLAYER.size, PLAYER.color);
+    this.hull.setStrokeStyle(2, 0xe8f7ff, 0.9);
+
+    // Local-space tip — moves with the container, no per-frame world re-anchor.
+    this.nose = scene.add.rectangle(PLAYER.size * 0.55, 0, 16, 6, 0xff2bd6);
+    this.nose.setStrokeStyle(1, 0xe8f7ff, 0.9);
+
+    this.body = scene.add.container(x, y, [this.hull, this.nose]);
+    this.body.setSize(PLAYER.size, PLAYER.size);
+    this.body.setDepth(4);
+
     scene.physics.add.existing(this.body);
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
+    physicsBody.setSize(PLAYER.size, PLAYER.size);
+    physicsBody.setOffset(-PLAYER.size / 2, -PLAYER.size / 2);
     physicsBody.setCollideWorldBounds(true);
+    physicsBody.setBounce(0, 0);
+    physicsBody.setDrag(0, 0);
+    physicsBody.setMaxVelocity(this.moveSpeed, this.moveSpeed);
     physicsBody.setAllowGravity(false);
-
-    this.nose = scene.add.rectangle(x + PLAYER.size * 0.55, y, 12, 12, 0xfff566);
   }
 
   setVelocity(vx: number, vy: number): void {
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
+    physicsBody.setMaxVelocity(this.moveSpeed, this.moveSpeed);
     physicsBody.setVelocity(vx, vy);
+  }
+
+  getVelocity(): { x: number; y: number } {
+    const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
+    return { x: physicsBody.velocity.x, y: physicsBody.velocity.y };
   }
 
   setFacing(fx: number, fy: number): void {
@@ -41,13 +66,13 @@ export class Player {
     }
     this.facingX = fx / len;
     this.facingY = fy / len;
-    this.body.setRotation(Math.atan2(this.facingY, this.facingX));
     this.syncNose();
   }
 
   syncNose(): void {
     const tip = PLAYER.size * 0.55;
-    this.nose.setPosition(this.body.x + this.facingX * tip, this.body.y + this.facingY * tip);
+    this.nose.setPosition(this.facingX * tip, this.facingY * tip);
+    this.nose.setRotation(Math.atan2(this.facingY, this.facingX));
   }
 
   get x(): number {
@@ -59,7 +84,6 @@ export class Player {
   }
 
   destroy(): void {
-    this.nose.destroy();
-    this.body.destroy();
+    this.body.destroy(true);
   }
 }

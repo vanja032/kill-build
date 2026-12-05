@@ -1,10 +1,12 @@
 /**
- * SpawnSystem — draft edge spawning for Bug and TechDebt (MVP-3).
+ * SpawnSystem — edge spawning on the large world arena (camera-follow).
  */
 import Phaser from 'phaser';
 import { GAME } from '../config/constants';
 import { Bug } from '../entities/Bug';
 import { TechDebt } from '../entities/TechDebt';
+
+const EDGE = GAME.arenaInset + 48;
 
 /** Draft cadence — unlock via playtest; not final balance. */
 const DRAFT_SPAWN = {
@@ -39,14 +41,14 @@ export class SpawnSystem {
   }
 
   spawnBug(): Bug {
-    const { x, y } = randomEdgePoint();
+    const { x, y } = this.randomEdgePoint();
     const entity = new Bug(this.scene, x, y);
     this.live.push({ kind: 'bug', entity });
     return entity;
   }
 
   spawnTechDebt(): TechDebt {
-    const { x, y } = randomEdgePoint();
+    const { x, y } = this.randomEdgePoint();
     const entity = new TechDebt(this.scene, x, y);
     this.live.push({ kind: 'techDebt', entity });
     return entity;
@@ -63,10 +65,10 @@ export class SpawnSystem {
   chaseAll(targetX: number, targetY: number): void {
     for (const entry of this.live) {
       entry.entity.chase(targetX, targetY);
+      entry.entity.syncHealthBar();
     }
   }
 
-  /** Drop a killed enemy from the live list (body already destroyed). */
   removeEntity(entity: Bug | TechDebt): void {
     const idx = this.live.findIndex((e) => e.entity === entity);
     if (idx >= 0) {
@@ -89,18 +91,26 @@ export class SpawnSystem {
     }
     this.live.length = 0;
   }
-}
 
-function randomEdgePoint(): { x: number; y: number } {
-  const edge = Math.floor(Math.random() * 4);
-  switch (edge) {
-    case 0:
-      return { x: Math.random() * GAME.width, y: 40 };
-    case 1:
-      return { x: Math.random() * GAME.width, y: GAME.height - 40 };
-    case 2:
-      return { x: 40, y: Math.random() * GAME.height };
-    default:
-      return { x: GAME.width - 40, y: Math.random() * GAME.height };
+  /** Spawn on the perimeter of the physics world (large arena). */
+  private randomEdgePoint(): { x: number; y: number } {
+    const b = this.scene.physics.world.bounds;
+    const left = b.x + EDGE;
+    const top = b.y + EDGE;
+    const right = b.right - EDGE;
+    const bottom = b.bottom - EDGE;
+    const w = Math.max(1, right - left);
+    const h = Math.max(1, bottom - top);
+    const edge = Math.floor(Math.random() * 4);
+    switch (edge) {
+      case 0:
+        return { x: left + Math.random() * w, y: top };
+      case 1:
+        return { x: left + Math.random() * w, y: bottom };
+      case 2:
+        return { x: left, y: top + Math.random() * h };
+      default:
+        return { x: right, y: top + Math.random() * h };
+    }
   }
 }

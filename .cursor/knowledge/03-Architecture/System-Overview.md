@@ -5,23 +5,22 @@ tags: [architecture, overview]
 # System Overview
 
 ```text
-Phone / desktop browser
+Laptop / TV ──► /booth   (QR + stats host UI)
+Phone        ──► /       (Phaser player game)
         │  HTTP (local Wi-Fi)
         ▼
 ┌───────────────────┐     REST      ┌────────────────────┐
-│ Vite + Phaser 3   │ ───────────► │ Express + SQLite   │
-│ client/           │              │ server/            │
+│ Vite client       │ ───────────► │ Express + SQLite   │
+│ index + booth     │              │ server/            │
 └───────────────────┘              └────────────────────┘
-        ▲
-        │ QR → http://<laptop-ip>:<port>
-   Booth laptop hosts both
 ```
 
 | Layer | Stack |
 |-------|--------|
-| Game | Phaser 3 + **TypeScript** + Vite |
+| Player game | Phaser 3 + **TypeScript** + Vite (`/`) |
+| Booth host | Static HTML/TS page (`/booth`) |
 | Backend | Node + Express + **TypeScript** + SQLite |
-| Access | Laptop on local Wi-Fi; QR to laptop IP |
+| Access | Same Wi‑Fi; QR on `/booth` opens `/` |
 
 Language: [[Decision-Log|D-014]] / [[Coding-Standards]] — TypeScript only for app code.
 
