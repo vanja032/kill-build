@@ -6,7 +6,8 @@ tags: [design, combat]
 
 ## Player offense
 
-- Auto-aim: nearest living enemy
+- Auto-fire along the character’s **facing** only ([[Decision-Log|D-017]]). Facing comes from the left stick (mobile) or arrow keys (desktop).
+- Does **not** auto-aim the nearest enemy.
 - Fire rate + damage from [[Player]] stats (buffed by upgrades)
 - Upgrade modifiers:
   - [[IntelliJ-IDEA|IntelliJ IDEA]] — pierce / chain
@@ -25,6 +26,7 @@ Contact (or proximity) damage against player HP. Tech Debt hits harder than Bug.
 
 ## Related
 
+- [[Controls]]
 - [[Bug]]
 - [[Tech-Debt]]
 - [[Deadline-System]] (kills feed the bar)

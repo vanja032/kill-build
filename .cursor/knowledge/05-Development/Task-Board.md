@@ -13,10 +13,10 @@ Status words: `todo`, `doing`, `done`, `backlog`. The `update-knowledge` skill s
 | ID | Task | Status |
 |----|------|--------|
 | MVP-0 | Scaffold client + server, strict TypeScript, same-origin `/api`, Playwright opens the menu | done |
-| MVP-1 | Arena + player movement (touch swipe L/R/U/D, no stick; keyboard) | todo |
-| MVP-2 | Auto-shooting | todo |
-| MVP-3 | Bug + Tech Debt spawning, collisions, HP | todo |
-| MVP-4 | Deadline bar + 120s timer + win/lose | todo |
+| MVP-1 | Landscape arena + dual sticks (left aim, right move; WASD/arrows) | done |
+| MVP-2 | Auto-shooting along facing only | done |
+| MVP-3 | Bug + Tech Debt spawning, collisions, HP | done |
+| MVP-4 | Deadline bar + 120s timer + win/lose | done |
 | MVP-5 | Level-up → pick 1 of 3 upgrades | todo |
 | MVP-6 | Save run + total saved & high score | todo |
 | MVP-7 | QR → phone on local network | todo |

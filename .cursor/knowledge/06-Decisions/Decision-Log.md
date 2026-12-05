@@ -6,6 +6,15 @@ tags: [decisions, adr]
 
 Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 
+## D-017 — Landscape + dual sticks; shoot along facing
+
+- **Date:** 2026-12-05
+- **Status:** accepted
+- **Context:** Booth play needs a horizontal phone layout. D-011 (swipe-only, no on-screen stick, omni auto-aim) no longer matches the desired feel.
+- **Decision:** Game canvas is **landscape** `1280×720`. On-screen **left joystick** sets character facing; **right joystick** moves. Desktop: WASD move, arrow keys aim. Auto-fire continues, but bullets travel **only in the facing direction** (not toward nearest enemy).
+- **Why:** Twin-stick readability on phones held sideways; aim and move are independent.
+- **Consequences:** Supersedes D-011. [[Controls]], [[Combat]], [[UI-UX]], [[Player]], MVP-1 wording, `VirtualJoystick`, `InputSystem`, `CombatSystem`. D-011 kept in the log as historical.
+
 ## D-016 — SQLite via node:sqlite
 
 - **Date:** 2026-12-05
@@ -49,11 +58,11 @@ Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 ## D-011 — Mobile move by touch gesture, no on-screen stick
 
 - **Date:** 2026-12-05
-- **Status:** accepted
+- **Status:** superseded (by [[Decision-Log|D-017]])
 - **Context:** Earlier booth notes described a virtual left-thumb joystick. That is rejected for this project.
 - **Decision:** On mobile web, the player moves by detecting finger drag / swipe on the play surface and mapping it to left, right, up, or down. There is no on-screen joystick, D-pad, or other move controller. Desktop stays WASD / arrows. Shooting stays automatic.
 - **Why:** Full-screen booth play without covering the arena with a stick widget.
-- **Consequences:** Written in [[Controls]], [[UI-UX]], [[Player]]-facing notes, and MVP-1. Input lives in `systems/` (touch + keyboard), not as a `ui/` joystick asset.
+- **Consequences:** Superseded by D-017 (landscape dual sticks + facing-only fire).
 
 ## D-010 — Context7, Playwright, and other MCPs
 

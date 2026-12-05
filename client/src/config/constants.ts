@@ -3,9 +3,10 @@
  * Draft booth defaults — lock via Decision Log after playtest (Q-001…Q-003).
  */
 
+/** Landscape booth canvas (D-017). */
 export const GAME = {
-  width: 720,
-  height: 1280,
+  width: 1280,
+  height: 720,
   durationSeconds: 120,
 } as const;
 
@@ -36,6 +37,8 @@ export const SCORING = {
 } as const;
 
 export const TOUCH = {
-  /** Minimum drag distance (px) before a direction is accepted. */
-  deadZone: 18,
+  /** Stick / keyboard dead zone before aim or move counts. */
+  deadZone: 12,
+  stickRadius: 72,
+  stickMargin: 36,
 } as const;

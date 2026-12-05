@@ -6,10 +6,9 @@ tags: [visuals, ui]
 
 ## HUD (in-run)
 
-- HP
-- Deadline bar
-- Timer (120 → 0)
-- Kill / level progress (as needed)
+- **Left:** Health line bar (`HP`)
+- **Right:** XP line bar (level progress)
+- **Center:** Timer + score + Deadline bar
 
 ## Overlay flows
 
@@ -22,11 +21,11 @@ tags: [visuals, ui]
 
 ## Mobile first
 
-- In-run movement: touch gesture only. **No on-screen move stick** ([[Controls]], [[Decision-Log|D-011]])
+- Landscape booth layout (`1280×720`)
+- Dual virtual joysticks: left = aim, right = move ([[Controls]], [[Decision-Log|D-017]])
 - Large tap targets for menu, upgrade cards, and nickname
 - Readable cards on small screens
 - Avoid hover-only affordances
-- Keep the play surface free of move chrome so the finger can drag anywhere on the canvas
 
 ## Related
 

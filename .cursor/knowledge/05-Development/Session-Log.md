@@ -6,6 +6,42 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Sync Agent1 → main; retire Wave stubs
+
+- What shipped: Agent1 is source of truth for MVP-1…4 + D-017. `playwright-visual/` gitignored. Agent2–5 stub trees cleaned and fast-forwarded to `main` after merge.
+- Notes touched: this log, `.gitignore`.
+- Still open: Q-001–Q-003. Next: Wave D (MVP-5 upgrades).
+
+## 2026-12-05 — HUD bars + GameOver/Menu overlap fix
+
+- What shipped: Health bar left + XP bar right on Hud. Menu/GameOver use opaque full-screen backdrops and stop sibling scenes so BUILD FAILED / DEADLINE SAVED no longer overlay KILL//BUILD.
+- Notes touched: [[UI-UX]], this log.
+- Still open: Q-001–Q-003.
+
+## 2026-12-05 — D-017 landscape + dual sticks + facing fire
+
+- What shipped: Canvas `1280×720`. Left virtual stick aims/faces; right stick moves. Desktop WASD move + arrow aim. Auto-fire only along facing (`CombatSystem`). Yellow facing tip on player. [[Decision-Log|D-017]] supersedes D-011.
+- Notes touched: [[Controls]], [[Combat]], [[Player]], [[UI-UX]], [[MVP-Scope]], [[Task-Board]], [[Roadmap]], [[Testing]], [[Game-Architecture]], [[Decision-Log]], this log.
+- Still open: Q-001–Q-003. Next: Wave D upgrades; commit/merge when asked.
+
+## 2026-12-05 — Wave C: MVP-3 + MVP-4 on Agent1
+
+- What shipped: Live Bug/TechDebt spawn + chase, bullet/contact collisions, Hud + 120s RunTimer, win (`DEADLINE SAVED`) / lose (`BUILD FAILED`) → GameOver. Playwright: enemies spawn, kills fill bar, forced win/lose screens. Gate 0 commit/merge still deferred until asked. Agents 2–3 polishing spawn/collision on their branches in parallel.
+- Notes touched: [[Task-Board]] (MVP-3/4 done), [[Roadmap]], [[Testing]], [[Game-Architecture]], this log.
+- Still open: Q-001–Q-003. Next: Wave D (MVP-5 upgrades). Ask to commit/merge agent branches when ready.
+
+## 2026-12-05 — MVP-1 + MVP-2 on Agent1; Wave B parallel
+
+- What shipped: Playwright-verified movement (WASD/arrows) and auto-shoot (`CombatSystem` + `Bullet`) at `TargetDummy` stand-ins until real enemy spawn merges. `__killBuildGame` test hook. Wave B running on Agent2 spawn/chase, Agent3 collision helpers, Agent4 timer/Hud, Agent5 progression — disjoint files.
+- Notes touched: [[Task-Board]] (MVP-1/2 done), [[Roadmap]], [[Game-Architecture]], [[Testing]], [[Combat]], this log.
+- Still open: Q-001–Q-003. Merge Wave A/B agent branches into `main` when asked. MVP-3 replaces dummies with Bug/TechDebt spawn.
+
+## 2026-12-05 — Wave A: MVP-1 movement (Agent1)
+
+- What shipped: Player entity + InputSystem (WASD/arrows + touch swipe L/R/U/D, no stick). GameScene moves the player. Typecheck clean on agent/agent1.
+- Notes touched: [[Task-Board]] (MVP-1 doing), this log. Parallel stubs on Agent2–5 (enemies, combat, Hud, scoring) are separate branches.
+- Still open: Q-001–Q-003. Next: merge Agent1 → main, then Wave B wire-up.
+
 ## 2026-12-05 — MVP-0 scaffold + agent fleet sync
 
 - What shipped: npm workspaces monorepo (`shared` / `client` / `server`). Menu loads in Playwright at :5173. Express `/api/stats` on :3000. SQLite via `node:sqlite` (D-016). Agents 1–5 merged to current `main`. Draft constants in `client/src/config/constants.ts`.

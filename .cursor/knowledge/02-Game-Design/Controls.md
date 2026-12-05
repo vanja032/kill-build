@@ -4,23 +4,23 @@ tags: [design, controls]
 
 # Controls
 
-Accepted in [[Decision-Log|D-011]].
+Accepted in [[Decision-Log|D-017]] (supersedes [[Decision-Log|D-011]] swipe-only / no-stick).
 
-| Platform | Move | Shoot |
-|----------|------|-------|
-| Mobile (touch web) | Finger drag / swipe: dominant axis → left, right, up, or down. **No on-screen joystick, pad, or stick** | Automatic |
-| Desktop | WASD / arrow keys | Automatic |
+Landscape canvas (`1280×720`).
 
-## Mobile touch
+| Platform | Move | Aim / face | Shoot |
+|----------|------|------------|-------|
+| Mobile (touch web) | **Right** virtual joystick | **Left** virtual joystick | Automatic **only along facing** |
+| Desktop | WASD | Arrow keys | Automatic **only along facing** |
 
-- Movement comes from touch gesture detection on the play surface, not from a drawn controller.
-- Map the finger path to one of four directions (left / right / up / down) from the dominant axis of the drag.
-- The HUD stays free of move widgets. Upgrade cards, nickname field, and other UI still use normal taps.
-- Prevent the browser from scrolling or zooming the page while the finger is on the game canvas (`touch-action` / preventDefault as needed).
+## Dual sticks
 
-Shooting is never manual — target acquisition is nearest-enemy.
+- Left stick rotates the character (facing). Release keeps the last facing.
+- Right stick moves the character in any direction (analog).
+- Sticks sit in the bottom corners; they do not cover the HUD.
 
 ## Related
 
 - [[Player]]
+- [[Combat]]
 - [[UI-UX|UI/UX]]

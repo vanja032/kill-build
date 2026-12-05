@@ -6,8 +6,8 @@ tags: [project, mvp, scope]
 
 Must-have for booth readiness:
 
-1. Arena + player movement (touch swipe L/R/U/D on mobile, no on-screen stick; keyboard on desktop)
-2. Auto-shooting
+1. Landscape arena + dual sticks (left aim, right move; WASD + arrows on desktop)
+2. Auto-shooting along facing only
 3. Bug + Tech Debt spawning, collisions, HP
 4. Deadline bar + 120 s timer + win/lose screen
 5. Level-up → pick 1 of 3 upgrades

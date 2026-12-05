@@ -13,7 +13,7 @@ Scan QR → Menu → Fight (move + auto-shoot)
 
 ## Core loop (in-run)
 
-1. Move with touch swipe (mobile) or WASD (desktop)
+1. Move with right stick / WASD; aim with left stick / arrows (landscape)
 2. Auto-fire at nearest enemy
 3. Survive swarm pressure; spawn rate ramps as timer drops
 4. Level up → stack product upgrades (max level 3 each)

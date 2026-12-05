@@ -22,13 +22,15 @@ client/
     ├── main.ts          # boot only
     ├── game/            # Phaser.Game config
     ├── scenes/          # Menu, Game, Upgrade, GameOver
-    ├── entities/        # Player, Bug, TechDebt — one class per file
+    ├── entities/        # Player, Bullet, Bug, TechDebt — one class per file
     ├── systems/         # input (touch + keyboard), spawning, combat, deadline
     ├── upgrades/        # idea.ts, clion.ts, junie.ts
-    └── ui/              # HUD, upgrade cards — no move stick
+    └── ui/              # HUD, VirtualJoystick, upgrade cards
 ```
 
-`scenes/` wires the frame. `systems/` and `entities/` own the behavior. `ui/` does not change game rules. Mobile move is touch-gesture input in `systems/`, not a drawn controller ([[Controls]], [[Decision-Log|D-011]]).
+`scenes/` wires the frame. `systems/` and `entities/` own the behavior. Dual sticks live in `ui/VirtualJoystick` and are driven from `InputSystem` ([[Controls]], [[Decision-Log|D-017]]). Canvas is landscape `1280×720`.
+
+**Live on agent/agent1:** Full arena loop MVP-1…4 with D-017 controls — facing-only fire, left aim / right move sticks. Upgrade pause (MVP-5) not wired yet.
 
 ## Scene flow
 

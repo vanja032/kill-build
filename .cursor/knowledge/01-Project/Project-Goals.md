@@ -12,7 +12,7 @@ tags: [project, goals]
 
 ## Experience goals
 
-- Instant start on mobile browser (touch swipe move, no on-screen stick).
+- Instant start on mobile browser (landscape, dual sticks).
 - Clear win/lose fantasy: `DEADLINE SAVED` vs `BUILD FAILED`.
 - Short sessions (~2 minutes) so a queue of booth visitors can play.
 

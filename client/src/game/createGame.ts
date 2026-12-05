@@ -1,7 +1,8 @@
 /**
- * Phaser.Game factory — Arcade physics, mobile FIT scale, top-down (no gravity).
+ * Phaser.Game factory — Arcade physics, landscape FIT scale, top-down (no gravity).
  */
 import Phaser from 'phaser';
+import { GAME } from '../config/constants';
 import { MenuScene } from '../scenes/MenuScene';
 import { GameScene } from '../scenes/GameScene';
 import { UpgradeScene } from '../scenes/UpgradeScene';
@@ -15,8 +16,8 @@ export function createGame(parent: string): Phaser.Game {
     scale: {
       mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: 720,
-      height: 1280,
+      width: GAME.width,
+      height: GAME.height,
     },
     physics: {
       default: 'arcade',
@@ -28,5 +29,8 @@ export function createGame(parent: string): Phaser.Game {
     scene: [MenuScene, GameScene, UpgradeScene, GameOverScene],
   };
 
-  return new Phaser.Game(config);
+  const game = new Phaser.Game(config);
+  // Dev/test hook for Playwright and booth debugging.
+  (globalThis as unknown as { __killBuildGame?: Phaser.Game }).__killBuildGame = game;
+  return game;
 }

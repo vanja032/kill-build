@@ -12,9 +12,9 @@ When a completed task adds a player-visible path, add a checklist row in the sam
 
 ## MVP bar
 
-- Playwright: menu loads, desktop WASD moves, upgrade pause offers 3 cards, win and both losses render
+- Playwright: menu loads ✓; landscape canvas ✓; WASD move + arrow aim ✓; facing-only auto-shoot ✓; Bug/TechDebt spawn + kills ✓; win/lose ✓; upgrade pause offers 3 cards; submit/stats still MVP-6
 - Playwright or API client: `POST /api/runs` then `GET /api/stats` shows the run
-- Phone on booth Wi-Fi: touch swipe L/R/U/D (no on-screen stick) and the QR URL ([[Local-Deployment]])
+- Phone on booth Wi-Fi (landscape): left/right sticks + QR URL ([[Local-Deployment]])
 
 ## With the skeleton
 

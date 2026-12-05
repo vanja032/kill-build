@@ -15,7 +15,7 @@ New teammates: follow [[Team-Setup]] first (sibling `<PARENT>` layout, external 
 - [[Decision-Log|D-008]] — tunable numbers live in one module until the JSON from [[Decision-Log|D-005]] is requested.
 - [[Decision-Log|D-009]] — run and stats JSON contract.
 - [[Decision-Log|D-010]] — Context7, Playwright, and other MCPs.
-- [[Decision-Log|D-011]] — mobile move by finger drag/swipe → L/R/U/D. No on-screen stick. Desktop WASD/arrows.
+- [[Decision-Log|D-017]] — landscape `1280×720`; left stick aim, right stick move; facing-only auto-fire. (D-011 superseded.)
 - [[Decision-Log|D-013]] — live [[Gameplay-Data|RunState]] on client; persist only finished [[API|RunSubmit]].
 - [[Decision-Log|D-014]] — **TypeScript only** for client and server app code (`strict`, ESM). Rule `typescript.mdc`.
 - Physics is Phaser Arcade. Matter is out of scope. Placeholders stay rectangles ([[Art-Direction]]).

@@ -17,8 +17,9 @@ Placeholder art: **colored cube** (`Phaser.GameObjects.Rectangle`).
 
 ## Behavior
 
-- Auto-shoots at the **nearest** enemy
-- Movement via [[Controls]]
+- Faces via left stick / arrows; yellow tip shows facing
+- Auto-shoots **only along facing** ([[Combat]], [[Decision-Log|D-017]])
+- Moves via right stick / WASD ([[Controls]])
 - Modified by [[Upgrade-System|upgrades]]
 
 ## Related
