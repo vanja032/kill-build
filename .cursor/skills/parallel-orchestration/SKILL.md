@@ -95,7 +95,7 @@ Tell the user to open `<PARENT>/Agents/AgentN` in its own Cursor window, with:
 - Commit only on that agent's branch, and only when the user asks.
 - Bring finished work back with a merge or PR into `main`.
 - After `main` moves, update an agent with `git merge main` inside that worktree.
-- This repo's local `main` tracks `origin/master`. Push `main` to `origin/master` only when the user asks.
+- This repo's local `main` tracks `origin/main`. Push `main` only when the user asks.
 
 ## Add, remove, sync
 

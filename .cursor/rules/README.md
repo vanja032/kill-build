@@ -16,4 +16,4 @@ Cursor loads `.mdc` files in this folder. Keep rule docs here too so the team ha
 Not written yet. Add one only when the team wants it enforced:
 
 1. **Disjoint tasks** — parallel agents get different files. Same-file or dependent work stays on one checkout.
-2. **Git safety** — commit and push only when asked. No force-push. Local `main` publishes to `origin/master`.
+2. **Git safety** — commit and push only when asked. No force-push. Local `main` publishes to `origin/main`.

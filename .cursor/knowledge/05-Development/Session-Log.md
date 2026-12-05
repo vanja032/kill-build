@@ -6,6 +6,12 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-05 — Default branch is main only
+
+- What shipped: Local `main` tracks `origin/main`. Docs no longer say `origin/master`. Remote `master` left for the user to delete by hand after setting GitHub default to `main`.
+- Notes touched: parallel-orchestration skill/reference, worktree-identity, rules README, this log.
+- Still open: Q-001, Q-002, Q-003.
+
 ## 2026-12-05 — Root audit + gameplay data
 
 - What shipped: Audited `<PARENT>` — keep `kill-build`, `Agents/`, external `link-cursor.*`, parent `.cursor` only if parent workspace is used; `.idea` is local IDE only. No in-repo scripts folder. Defined [[Gameplay-Data]] (`RunState`, `RunSubmit`, optional events) as [[Decision-Log|D-013]].

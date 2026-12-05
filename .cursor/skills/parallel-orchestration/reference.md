@@ -101,7 +101,7 @@ Follow `.cursor/skills/update-knowledge/SKILL.md` on the agent's own branch befo
 
 | Path | Branch |
 |------|--------|
-| `D:/Projects/JetBrains/kill-build` | `main` (tracks `origin/master`) |
+| `D:/Projects/JetBrains/kill-build` | `main` (tracks `origin/main`) |
 | `D:/Projects/JetBrains/Agents/Agent1` | `agent/agent1` |
 | `D:/Projects/JetBrains/Agents/Agent2` | `agent/agent2` |
 | `D:/Projects/JetBrains/Agents/Agent3` | `agent/agent3` |
