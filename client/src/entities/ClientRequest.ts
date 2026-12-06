@@ -2,6 +2,7 @@
  * ClientRequest — unpredictable heading changes.
  */
 import Phaser from 'phaser';
+import { EnemyCubeLabel } from '../ui/EnemyCubeLabel';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 import type { Enemy } from './Enemy';
 
@@ -15,6 +16,7 @@ export class ClientRequest implements Enemy {
   private heading: number;
   private untilSwitch = 0;
   private readonly healthBar: EnemyHealthBar;
+  private readonly cubeLabel: EnemyCubeLabel;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.heading = Math.random() * Math.PI * 2;
@@ -23,6 +25,7 @@ export class ClientRequest implements Enemy {
     scene.physics.add.existing(this.body);
     (this.body.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     this.healthBar = new EnemyHealthBar(scene, 26);
+    this.cubeLabel = new EnemyCubeLabel(scene, 26);
     this.syncHealthBar();
   }
 
@@ -56,9 +59,11 @@ export class ClientRequest implements Enemy {
 
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+    this.cubeLabel.sync(this.body.x, this.body.y, 26);
   }
 
   destroy(): void {
+    this.cubeLabel.destroy();
     this.healthBar.destroy();
     this.body.destroy();
   }

@@ -2,6 +2,7 @@
  * TechDebt — big gray cube enemy (slow, tanky, hits hard).
  */
 import Phaser from 'phaser';
+import { EnemyCubeLabel } from '../ui/EnemyCubeLabel';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 import type { Enemy } from './Enemy';
 
@@ -21,6 +22,7 @@ export class TechDebt implements Enemy {
   readonly speed: number;
   readonly damage: number;
   private readonly healthBar: EnemyHealthBar;
+  private readonly cubeLabel: EnemyCubeLabel;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.maxHp = TECH_DEBT.hp;
@@ -33,6 +35,7 @@ export class TechDebt implements Enemy {
     const physicsBody = this.body.body as Phaser.Physics.Arcade.Body;
     physicsBody.setAllowGravity(false);
     this.healthBar = new EnemyHealthBar(scene, TECH_DEBT.size);
+    this.cubeLabel = new EnemyCubeLabel(scene, TECH_DEBT.size);
     this.syncHealthBar();
   }
 
@@ -56,9 +59,11 @@ export class TechDebt implements Enemy {
 
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+    this.cubeLabel.sync(this.body.x, this.body.y, TECH_DEBT.size);
   }
 
   destroy(): void {
+    this.cubeLabel.destroy();
     this.healthBar.destroy();
     this.body.destroy();
   }

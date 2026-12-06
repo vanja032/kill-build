@@ -6,6 +6,24 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-06 — Enemy cube labels (; / Bug / Task)
+
+- What shipped: In-cube labels by size — `;` (≤24), `Bug` (≤46), `Task` (larger). Memory Leak upgrades label as it grows. `EnemyCubeLabel` on all enemy types.
+- Notes touched: this log.
+- Still open: none.
+
+## 2026-12-06 — Heal / explode power path audit
+
+- What shipped: Deep pass on heal/explosion/AoE. Fixed RubyMine double-kill (splash `hurtEnemy` + `applyBulletHit`/`finishKill`); deferred level-up so explode/TeamCity blasts are not truncated mid-AoE; added AoE pulse VFX; HUD shows Toolbox shield as `HP n/m +S`.
+- Notes touched: [[Upgrade-System]], this log.
+- Still open: GoLand fan vs card copy; heal at full HP has no extra feedback.
+
+## 2026-12-06 — Solo upgrade audit + Toolbox/YouTrack fixes
+
+- What shipped: Audited all 60 unique powers on `main`. Fixed Toolbox heal/shield re-applying on every later pick; YouTrack mark stacks now scale bullet bonus; Air agents refresh fire rate when cooldownMul changes. Added `client/scripts/verify-upgrades.ts`.
+- Notes touched: [[Upgrade-System]], this log.
+- Still open: GoLand parallel fan is stronger than card copy at ranks 2–3; Qodana step-3 blurb says “take less” but enemies take more (weaken).
+
 ## 2026-12-05 — Backup branch + ship polish batch
 
 - What shipped: Committed booth polish (audio, menu ambient, FS layout, GameOver grid, spawn/collision, ice bump) on `main`; tagged snapshot on `backup/booth-event` for further main development.

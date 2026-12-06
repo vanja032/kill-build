@@ -2,6 +2,7 @@
  * MemoryLeak — grows size / HP / speed over time.
  */
 import Phaser from 'phaser';
+import { EnemyCubeLabel } from '../ui/EnemyCubeLabel';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 import type { Enemy } from './Enemy';
 
@@ -14,6 +15,7 @@ export class MemoryLeak implements Enemy {
   readonly damage = 1;
   private growth = 0;
   private healthBar: EnemyHealthBar;
+  private readonly cubeLabel: EnemyCubeLabel;
   private readonly scene: Phaser.Scene;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
@@ -26,6 +28,7 @@ export class MemoryLeak implements Enemy {
     scene.physics.add.existing(this.body);
     (this.body.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     this.healthBar = new EnemyHealthBar(scene, 28);
+    this.cubeLabel = new EnemyCubeLabel(scene, 28);
     this.syncHealthBar();
   }
 
@@ -65,10 +68,13 @@ export class MemoryLeak implements Enemy {
   }
 
   syncHealthBar(): void {
+    const size = this.body.displayWidth;
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+    this.cubeLabel.sync(this.body.x, this.body.y, size);
   }
 
   destroy(): void {
+    this.cubeLabel.destroy();
     this.healthBar.destroy();
     this.body.destroy();
   }

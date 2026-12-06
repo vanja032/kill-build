@@ -74,6 +74,8 @@ export class GameScene extends Phaser.Scene {
   private enemyReboundUntil = new WeakMap<object, number>();
   private ended = false;
   private upgrading = false;
+  /** Level-ups queued so AoE (explode/pulse) is not truncated mid-blast. */
+  private pendingLevelUps = 0;
   private awaitingControlsHint = true;
   private openingSeeded = false;
   private wiredEnemies = new WeakSet<object>();
@@ -125,6 +127,7 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.ended = false;
     this.upgrading = false;
+    this.pendingLevelUps = 0;
     this.awaitingControlsHint = true;
     this.openingSeeded = false;
     this.systemsShutdown = false;
@@ -209,6 +212,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     this.spawn.syncAllHealthBars();
+    this.flushPendingLevelUps();
   };
 
   private onFullscreenChange = (): void => {
@@ -449,6 +453,7 @@ export class GameScene extends Phaser.Scene {
           this.player.y,
           UPGRADES.teamcityPulseRadius,
           UPGRADES.teamcityPulseDamage * Math.max(1, p.pulseStacks),
+          NEON_HEX.cyan,
         );
       }
     }
@@ -480,7 +485,14 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private pulseExplosion(x: number, y: number, radius: number, damage: number): void {
+  private pulseExplosion(
+    x: number,
+    y: number,
+    radius: number,
+    damage: number,
+    color: number = NEON_HEX.hot,
+  ): void {
+    this.killFx?.pulse(x, y, radius, color);
     for (const entry of [...this.spawn.getLiveEnemies()]) {
       const d = Phaser.Math.Distance.Between(x, y, entry.entity.x, entry.entity.y);
       if (d <= radius) {
@@ -520,6 +532,15 @@ export class GameScene extends Phaser.Scene {
     this.syncStatsFromRun();
     this.ensureDrone();
     this.ensureAgents();
+    this.flushPendingLevelUps();
+  }
+
+  private flushPendingLevelUps(): void {
+    if (this.pendingLevelUps <= 0 || this.upgrading || this.ended) {
+      return;
+    }
+    this.pendingLevelUps -= 1;
+    this.openUpgradeSelect();
   }
 
   private syncStatsFromRun(): void {
@@ -548,14 +569,18 @@ export class GameScene extends Phaser.Scene {
 
   private ensureAgents(): void {
     const want = Math.min(UPGRADES.air.maxAgents, this.run.powers.airAgents);
+    const fireMs = UPGRADES.air.fireRateMs * this.run.powers.cooldownMul;
     while (this.agents.length < want) {
       const a = new AirAgent(
         this,
         this.player.x + (Math.random() - 0.5) * 40,
         this.player.y + (Math.random() - 0.5) * 40,
-        UPGRADES.air.fireRateMs * this.run.powers.cooldownMul,
+        fireMs,
       );
       this.agents.push(a);
+    }
+    for (const a of this.agents) {
+      a.setFireRate(fireMs);
     }
   }
 
@@ -582,6 +607,7 @@ export class GameScene extends Phaser.Scene {
     return {
       hp: this.player.hp,
       maxHp: this.player.maxHp,
+      shield: this.run.player.shield,
       xpFill,
       level: this.run.level,
       score: computeScore({
@@ -780,8 +806,8 @@ export class GameScene extends Phaser.Scene {
     const kill = registerKill(this.run);
     this.run = kill.state;
     if (kill.leveledUp) {
-      this.openUpgradeSelect();
-    } else {
+      this.pendingLevelUps += 1;
+    } else if (!this.upgrading) {
       this.run.phase = 'playing';
     }
   }
@@ -852,15 +878,30 @@ export class GameScene extends Phaser.Scene {
             enemy.y,
             UPGRADES.rubymineExplosionRadius * (1 + 0.1 * (stacks - 1)),
             UPGRADES.rubymineExplosionDamage * stacks,
+            NEON_HEX.hot,
           );
         }
 
-        let bonus = 0;
-        if (this.markedEnemy === enemy) {
-          bonus = bullet.damage * (UPGRADES.youtrackBonusDamage - 1);
+        // Splash (RubyMine) may already have killed the primary via hurtEnemy —
+        // do not applyBulletHit/finishKill again (that double-counted XP/kills).
+        if (!enemy.body.active) {
+          if (bullet.pierceLeft > 0) {
+            bullet.pierceLeft -= 1;
+          } else {
+            this.combat.forgetBullet(bullet);
+            if (bullet.body.active) {
+              bullet.destroy();
+            }
+          }
+          return;
         }
-        if (bonus > 0) {
-          enemy.hp -= bonus;
+
+        if (this.markedEnemy === enemy) {
+          const markMul =
+            UPGRADES.youtrackBonusDamage *
+            (1 + 0.1 * (Math.max(1, this.run.powers.markStacks) - 1));
+          // Primary hit is bullet.damage; add the mark surplus so total ≈ damage * markMul.
+          enemy.hp -= bullet.damage * (markMul - 1);
         }
 
         const hit = applyBulletHit(bullet, enemy);

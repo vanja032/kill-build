@@ -9,7 +9,7 @@ export class AirAgent {
   readonly body: Phaser.GameObjects.Rectangle;
   private cooldownMs = 0;
   private readonly speed: number;
-  private readonly fireRateMs: number;
+  private fireRateMs: number;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -23,6 +23,10 @@ export class AirAgent {
     this.body.setStrokeStyle(1, 0xccffcc, 0.9);
     scene.physics.add.existing(this.body);
     (this.body.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
+  }
+
+  setFireRate(ms: number): void {
+    this.fireRateMs = Math.max(80, ms);
   }
 
   get x(): number {

@@ -33,6 +33,21 @@ export class KillFx {
     this.gfx = scene.add.graphics().setDepth(8);
   }
 
+  /** Expanding ring for RubyMine / TeamCity AoE (no shards). */
+  pulse(x: number, y: number, radius: number, color: number = NEON_HEX.hot): void {
+    this.rings.push({
+      x,
+      y,
+      r: Math.max(8, radius * 0.25),
+      maxR: Math.max(24, radius),
+      life: 0.4,
+      color,
+    });
+    while (this.rings.length > 10) {
+      this.rings.shift();
+    }
+  }
+
   /** Spawn a compact kill burst at world position. */
   burst(x: number, y: number, color: number = NEON_HEX.hot): void {
     const n = 8;

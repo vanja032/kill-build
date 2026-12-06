@@ -17,6 +17,8 @@ Implemented: config-driven defs in `client/src/upgrades/defs.ts`, eligibility in
 - Completed chains drop out of the pool
 - Fewer than 3 eligible cards → show what remains (or CONTINUE if none)
 - All unlocked powers stay active for the run
+- Toolbox **heal/shield** are one-shot on the card that grants them (later picks must not re-heal or refresh a spent shield)
+- Verify: `npx tsx scripts/verify-upgrades.ts` from `client/`
 
 ## Products (3-step chains)
 

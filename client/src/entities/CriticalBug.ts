@@ -2,6 +2,7 @@
  * CriticalBug — faster, punchier Bug variant.
  */
 import Phaser from 'phaser';
+import { EnemyCubeLabel } from '../ui/EnemyCubeLabel';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 import type { Enemy } from './Enemy';
 
@@ -13,6 +14,7 @@ export class CriticalBug implements Enemy {
   readonly speed = 210;
   readonly damage = 2;
   private readonly healthBar: EnemyHealthBar;
+  private readonly cubeLabel: EnemyCubeLabel;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.body = scene.add.rectangle(x, y, 20, 20, 0xff0044);
@@ -20,6 +22,7 @@ export class CriticalBug implements Enemy {
     scene.physics.add.existing(this.body);
     (this.body.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     this.healthBar = new EnemyHealthBar(scene, 20);
+    this.cubeLabel = new EnemyCubeLabel(scene, 20);
     this.syncHealthBar();
   }
 
@@ -42,9 +45,11 @@ export class CriticalBug implements Enemy {
 
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+    this.cubeLabel.sync(this.body.x, this.body.y, 20);
   }
 
   destroy(): void {
+    this.cubeLabel.destroy();
     this.healthBar.destroy();
     this.body.destroy();
   }

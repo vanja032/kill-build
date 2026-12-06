@@ -2,6 +2,7 @@
  * ProductionError — explodes near the player for area damage.
  */
 import Phaser from 'phaser';
+import { EnemyCubeLabel } from '../ui/EnemyCubeLabel';
 import { EnemyHealthBar } from '../ui/EnemyHealthBar';
 import type { Enemy } from './Enemy';
 
@@ -15,6 +16,7 @@ export class ProductionError implements Enemy {
   /** When true, GameScene should apply AoE and remove this enemy. */
   fused = false;
   private readonly healthBar: EnemyHealthBar;
+  private readonly cubeLabel: EnemyCubeLabel;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.body = scene.add.rectangle(x, y, 34, 34, 0xf97316);
@@ -22,6 +24,7 @@ export class ProductionError implements Enemy {
     scene.physics.add.existing(this.body);
     (this.body.body as Phaser.Physics.Arcade.Body).setAllowGravity(false);
     this.healthBar = new EnemyHealthBar(scene, 34);
+    this.cubeLabel = new EnemyCubeLabel(scene, 34);
     this.syncHealthBar();
   }
 
@@ -51,9 +54,11 @@ export class ProductionError implements Enemy {
 
   syncHealthBar(): void {
     this.healthBar.sync(this.body.x, this.body.y, this.hp, this.maxHp);
+    this.cubeLabel.sync(this.body.x, this.body.y, 34);
   }
 
   destroy(): void {
+    this.cubeLabel.destroy();
     this.healthBar.destroy();
     this.body.destroy();
   }

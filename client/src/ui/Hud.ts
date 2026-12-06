@@ -66,7 +66,11 @@ export class Hud {
     const hpRatio = model.maxHp > 0 ? Math.min(1, Math.max(0, model.hp / model.maxHp)) : 0;
     const xpRatio = Math.min(1, Math.max(0, model.xpFill));
     const deadline = Math.min(1, Math.max(0, model.deadlineFill));
-    this.hpLabel.textContent = `HP ${Math.max(0, Math.floor(model.hp))}/${model.maxHp}`;
+    const shield = Math.max(0, Math.floor(model.shield ?? 0));
+    this.hpLabel.textContent =
+      shield > 0
+        ? `HP ${Math.max(0, Math.floor(model.hp))}/${model.maxHp} +${shield}`
+        : `HP ${Math.max(0, Math.floor(model.hp))}/${model.maxHp}`;
     this.xpLabel.textContent = `XP Lv${model.level}`;
     this.timeText.textContent = String(Math.max(0, Math.ceil(model.timeLeft)));
     this.scoreText.textContent = `SCORE ${Math.max(0, Math.floor(model.score))}`;
