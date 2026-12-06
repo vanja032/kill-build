@@ -23,10 +23,21 @@ export class EnemyHealthBar {
     this.fill.setOrigin(0, 0.5).setDepth(6);
   }
 
+  /** Pool reuse only when bar width matches this enemy size. */
+  fitsEnemySize(enemySize: number): boolean {
+    return this.width === Math.max(18, Math.round(enemySize * 0.9));
+  }
+
+  private lastRatio = -1;
+  private visible = true;
+
   /**
    * Reposition over the enemy and refresh fill from current / max HP.
    */
   sync(x: number, y: number, hp: number, maxHp: number): void {
+    if (!this.visible) {
+      return;
+    }
     const barY = y - this.offsetY;
     this.bg.setPosition(x, barY);
 
@@ -34,8 +45,21 @@ export class EnemyHealthBar {
     this.fill.width = this.width * ratio;
     this.fill.setPosition(x - this.width / 2, barY);
 
-    // Low HP reads as danger; mid stays green-ish booth accent.
-    this.fill.setFillStyle(ratio <= 0.35 ? 0xff3366 : 0x39ff14);
+    // Avoid fillStyle thrash when ratio band unchanged.
+    const band = ratio <= 0.35 ? 0 : 1;
+    if (band !== this.lastRatio) {
+      this.lastRatio = band;
+      this.fill.setFillStyle(band === 0 ? 0xff3366 : 0x39ff14);
+    }
+  }
+
+  setVisible(on: boolean): void {
+    if (this.visible === on) {
+      return;
+    }
+    this.visible = on;
+    this.bg.setVisible(on);
+    this.fill.setVisible(on);
   }
 
   destroy(): void {

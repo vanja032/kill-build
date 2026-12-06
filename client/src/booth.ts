@@ -1,12 +1,17 @@
 /**
  * booth.ts — host display: QR, winners, realtime falling failed pilots.
  */
-import type { BoothInfo, RecentRunEntry, StatsResponse } from '@kill-build/shared';
+import type {
+  BoothInfo,
+  RecentRunEntry,
+  StatsResponse,
+  TopScoreEntry,
+} from '@kill-build/shared';
 
 const MAX_CORPSES = 200;
 const seenFailedIds = new Set<number>();
 let bootstrappedFails = false;
-let winnersCache: RecentRunEntry[] = [];
+let topScoresCache: TopScoreEntry[] = [];
 
 function escapeHtml(value: string): string {
   return value
@@ -63,17 +68,34 @@ function renderStats(stats: StatsResponse): void {
   }
 }
 
-function renderWinners(wins: RecentRunEntry[]): void {
-  winnersCache = wins.slice(0, 10);
+function renderLobby(lobby: {
+  coopPlayers: number;
+  coopRooms: number;
+}): void {
+  const coop = document.querySelector<HTMLElement>('[data-coop]');
+  const rooms = document.querySelector<HTMLElement>('[data-rooms]');
+  if (coop) {
+    coop.textContent =
+      lobby.coopPlayers === 0 ? 'waiting…' : `${lobby.coopPlayers} player${lobby.coopPlayers === 1 ? '' : 's'}`;
+  }
+  if (rooms) {
+    rooms.textContent = String(lobby.coopRooms);
+  }
+}
+
+function renderTopScores(scores: TopScoreEntry[]): void {
+  topScoresCache = [...scores]
+    .sort((a, b) => b.score - a.score || (a.id ?? 0) - (b.id ?? 0))
+    .slice(0, 10);
   const root = document.getElementById('winners');
   if (!root) {
     return;
   }
-  if (winnersCache.length === 0) {
-    root.innerHTML = '<h2>LAST 10 WINNERS</h2><p class="empty">No deadlines saved yet…</p>';
+  if (topScoresCache.length === 0) {
+    root.innerHTML = '<h2>TOP 10 SCORES</h2><p class="empty">No scores yet…</p>';
     return;
   }
-  const rows = winnersCache
+  const rows = topScoresCache
     .map(
       (entry, index) =>
         `<li>` +
@@ -83,17 +105,27 @@ function renderWinners(wins: RecentRunEntry[]): void {
         `</li>`,
     )
     .join('');
-  root.innerHTML = `<h2>LAST 10 WINNERS</h2><ol>${rows}</ol>`;
+  root.innerHTML = `<h2>TOP 10 SCORES</h2><ol>${rows}</ol>`;
 }
 
-function prependWinner(run: RecentRunEntry): void {
-  winnersCache = [run, ...winnersCache.filter((w) => w.id !== run.id)].slice(0, 10);
-  renderWinners(winnersCache);
-  const saved = document.querySelector<HTMLElement>('[data-saved]');
+/** Insert/replace a run in the top-10 by score (not “most recent”). */
+function upsertTopScore(run: RecentRunEntry, saved: boolean): void {
+  const next: TopScoreEntry = {
+    id: run.id,
+    nickname: run.nickname,
+    score: run.score,
+    saved,
+  };
+  const without = topScoresCache.filter((w) => w.id !== run.id);
+  without.push(next);
+  renderTopScores(without);
   if (saved) {
-    const n = Number.parseInt(saved.textContent ?? '0', 10);
-    if (Number.isFinite(n)) {
-      saved.textContent = String(n + 1);
+    const savedEl = document.querySelector<HTMLElement>('[data-saved]');
+    if (savedEl) {
+      const n = Number.parseInt(savedEl.textContent ?? '0', 10);
+      if (Number.isFinite(n)) {
+        savedEl.textContent = String(n + 1);
+      }
     }
   }
 }
@@ -187,7 +219,7 @@ async function loadStats(): Promise<void> {
     }
     const stats = (await res.json()) as StatsResponse;
     renderStats(stats);
-    renderWinners(stats.recentSaved ?? []);
+    renderTopScores(stats.top10 ?? []);
     syncGraveyard(stats.recentFailed ?? []);
   } catch {
     const saved = document.querySelector<HTMLElement>('[data-saved]');
@@ -217,8 +249,14 @@ function connectLiveFeed(): void {
         };
         if (data.type === 'failed' && data.run) {
           spawnCorpse(data.run, true);
+          upsertTopScore(data.run, false);
         } else if (data.type === 'saved' && data.run) {
-          prependWinner(data.run);
+          upsertTopScore(data.run, true);
+        } else if (data.type === 'lobby') {
+          renderLobby({
+            coopPlayers: Number((data as { coopPlayers?: number }).coopPlayers ?? 0),
+            coopRooms: Number((data as { coopRooms?: number }).coopRooms ?? 0),
+          });
         }
       } catch {
         /* ignore malformed */
@@ -235,10 +273,25 @@ function connectLiveFeed(): void {
   connect();
 }
 
+async function loadLobby(): Promise<void> {
+  try {
+    const res = await fetch('/api/booth/live');
+    if (!res.ok) {
+      return;
+    }
+    const lobby = (await res.json()) as { coopPlayers: number; coopRooms: number };
+    renderLobby(lobby);
+  } catch {
+    // ignore — SSE may still fill this in
+  }
+}
+
 void loadBooth();
 void loadStats();
+void loadLobby();
 connectLiveFeed();
 // Poll as backup if SSE drops; keeps winners/stats fresh.
 window.setInterval(() => {
   void loadStats();
+  void loadLobby();
 }, 8_000);

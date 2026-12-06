@@ -125,6 +125,19 @@
   text-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
 }
 
+#game-container .kb-hud-status {
+  margin-top: 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.55);
+}
+
+#game-container .kb-hud-status.od {
+  color: #ff6b35;
+  text-shadow: 0 0 8px rgba(255, 107, 53, 0.7);
+}
+
 #game-container .kb-hud-center {
   text-align: center;
   min-width: 140px;
@@ -141,6 +154,29 @@
   margin-top: 4px;
   font-size: 14px;
   color: var(--neon-muted);
+}
+
+#game-container .kb-net {
+  margin-top: 6px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--neon-muted);
+  text-shadow: none;
+}
+
+#game-container .kb-net.good {
+  color: var(--neon-lime);
+  text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
+}
+
+#game-container .kb-net.ok {
+  color: #ffe566;
+  text-shadow: 0 0 8px rgba(255, 229, 102, 0.4);
+}
+
+#game-container .kb-net.bad {
+  color: var(--neon-hot);
+  text-shadow: 0 0 8px rgba(255, 51, 102, 0.55);
 }
 
 #game-container .kb-deadline-label {
@@ -301,9 +337,19 @@
   text-align: center;
 }
 
+#game-container .kb-nick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
 #game-container .kb-nick-start {
   width: 100%;
   min-height: 52px;
+}
+
+#game-container .kb-btn-lime.kb-nick-start {
   box-shadow:
     0 0 14px rgba(57, 255, 20, 0.5),
     0 3px 0 #1a8a0a;
@@ -311,6 +357,14 @@
 
 #game-container .kb-nick--short .kb-nick-start {
   min-height: 48px;
+}
+
+#game-container .kb-nick-sandbox {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: 0.75;
 }
 
 /* Transparent so the Phaser outcome grid (green win / red fail) shows through. */
@@ -333,6 +387,35 @@
   font-size: clamp(16px, 2.2vw, 22px);
   color: var(--neon-lime);
   text-shadow: 0 0 10px rgba(57, 255, 20, 0.75);
+}
+
+#game-container .kb-over-roster {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(420px, 92%);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+#game-container .kb-over-roster li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.18);
+}
+
+#game-container .kb-over-roster .nick {
+  color: var(--neon-ink);
+  text-align: left;
+}
+
+#game-container .kb-over-roster .score {
+  color: var(--neon-cyan);
 }
 
 /* Above HUD (z 200): solid black mask covers HP/XP/menu/fs. */
@@ -613,4 +696,183 @@
   font-size: clamp(15px, 2.4vw, 18px);
   line-height: 1.45;
   text-align: center;
+}
+
+/* Above black masks (hint/upgrade z 400, DOWNED z 45) so room + reconnect stay readable. */
+#game-container .kb-mp-status {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  top: max(84px, calc(env(safe-area-inset-top) + 72px));
+  z-index: 410;
+  color: #00f0ff;
+  font: 11px 'Share Tech Mono', monospace;
+  text-align: right;
+  pointer-events: none;
+  opacity: 0.9;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.9), 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+
+/* Co-op upgrade strip — does not pause / does not black out the arena. */
+#game-container .kb-mp-upgrade {
+  position: absolute;
+  left: 50%;
+  bottom: max(52px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 46;
+  width: min(720px, 96%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border: 1px solid rgba(255, 229, 102, 0.45);
+  background: rgba(5, 8, 14, 0.78);
+  box-shadow: 0 0 18px rgba(255, 229, 102, 0.18);
+  font-family: var(--font-mono);
+  color: var(--neon-ink);
+}
+
+#game-container .kb-mp-upgrade-head {
+  pointer-events: none;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #ffe566;
+  text-shadow: 0 0 10px rgba(255, 229, 102, 0.55);
+}
+
+#game-container .kb-mp-upgrade-timer {
+  color: var(--neon-cyan);
+}
+
+#game-container .kb-mp-upgrade-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  pointer-events: auto;
+}
+
+#game-container .kb-mp-upgrade-card {
+  pointer-events: auto;
+  flex: 1 1 140px;
+  max-width: 200px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 10px;
+  border: 2px solid var(--accent, var(--neon-cyan));
+  background: rgba(8, 12, 20, 0.92);
+  color: var(--neon-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent, var(--neon-cyan)) 35%, transparent);
+  font-family: var(--font-mono);
+}
+
+#game-container .kb-mp-upgrade-purpose {
+  font-size: 9px;
+  opacity: 0.75;
+  letter-spacing: 0.03em;
+}
+
+#game-container .kb-mp-upgrade-card strong {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--accent, var(--neon-cyan));
+}
+
+#game-container .kb-mp-upgrade-power {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+#game-container .kb-mp-upgrade-blurb {
+  font-size: 10px;
+  line-height: 1.25;
+  opacity: 0.85;
+  text-align: center;
+}
+
+#game-container .kb-mp-about {
+  position: absolute;
+  left: 50%;
+  top: max(56px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  z-index: 47;
+  width: min(520px, 94%);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--neon-cyan)) 55%, transparent);
+  background: rgba(5, 8, 14, 0.88);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent, var(--neon-cyan)) 25%, transparent);
+  color: var(--neon-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+#game-container .kb-mp-about strong {
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  color: var(--accent, var(--neon-cyan));
+  margin-bottom: 2px;
+}
+
+#game-container .kb-mp-about-purpose,
+#game-container .kb-mp-about-power {
+  display: block;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+#game-container .kb-mp-about-power {
+  color: var(--accent, var(--neon-cyan));
+  margin-top: 2px;
+}
+
+#game-container .kb-mp-about p {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#game-container .kb-mp-match {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  background: rgba(5, 6, 10, 0.78);
+  color: var(--neon-ink);
+  font-family: var(--font-mono);
+  text-align: center;
+  pointer-events: auto;
+}
+
+#game-container .kb-mp-match h2 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: clamp(16px, 3vw, 22px);
+  letter-spacing: 0.04em;
+}
+
+#game-container .kb-mp-match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  max-width: min(520px, 92vw);
 }

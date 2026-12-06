@@ -6,6 +6,7 @@ import QRCode from 'qrcode';
 import type { BoothInfo } from '@kill-build/shared';
 import { boothTargetFromOrigin } from '../booth/lanUrls.js';
 import { subscribeBooth } from '../booth/liveHub.js';
+import { boothLobbySnapshot } from '../multiplayer/mpRegistry.js';
 
 export const boothRouter = Router();
 
@@ -14,7 +15,11 @@ boothRouter.get('/booth', async (req, res) => {
     const fallbackPort = Number(process.env.PORT ?? 3000);
     const requested = typeof req.query.origin === 'string' ? req.query.origin : undefined;
     const { port, primaryUrl, urls } = boothTargetFromOrigin(requested, fallbackPort);
-    const qrDataUrl = await QRCode.toDataURL(primaryUrl, {
+    // Deep-link into CO-OP after nickname (Phase 9 booth flow).
+    const playUrl = primaryUrl.includes('?')
+      ? `${primaryUrl}&play=coop`
+      : `${primaryUrl.replace(/\/?$/, '/')}?play=coop`;
+    const qrDataUrl = await QRCode.toDataURL(playUrl, {
       errorCorrectionLevel: 'M',
       margin: 2,
       width: 280,
@@ -23,7 +28,7 @@ boothRouter.get('/booth', async (req, res) => {
 
     const payload: BoothInfo = {
       port,
-      primaryUrl,
+      primaryUrl: playUrl,
       urls,
       qrDataUrl,
     };
@@ -31,6 +36,11 @@ boothRouter.get('/booth', async (req, res) => {
   } catch {
     res.status(500).json({ error: 'Failed to build booth info' });
   }
+});
+
+/** Snapshot of live multiplayer lobby (also pushed over SSE as `lobby`). */
+boothRouter.get('/booth/live', (_req, res) => {
+  res.status(200).json(boothLobbySnapshot());
 });
 
 /** Realtime booth feed — failed/saved runs push immediately to the host display. */

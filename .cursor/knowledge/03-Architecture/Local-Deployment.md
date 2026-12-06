@@ -22,10 +22,10 @@ Builds shared + client + server, then Express listens on `0.0.0.0:3000`.
 | `http://<laptop-ip>:3000/` | **Player game** (QR target) — Phaser client |
 
 1. Server listens on all interfaces; serves `client/dist` + `/api`
-2. `GET /api/booth` returns LAN URLs + PNG QR (`BoothInfo`) — IP is **not** hard-coded
-3. Host display at `/booth` loads that QR; phones scan into `/` (player game)
-4. Client calls relative `/api/...`
-5. Phones on the same Wi-Fi open the game URL
+2. `GET /api/booth` returns LAN URLs + PNG QR (`BoothInfo`) — IP is **not** hard-coded; QR targets `/?play=coop`
+3. Host display at `/booth` loads that QR + live CO-OP lobby (`/api/booth/live` + SSE `lobby`)
+4. Client calls relative `/api/...`; multiplayer uses same-origin `/ws`
+5. Phones on the same Wi-Fi open the game URL; saved nick auto-starts CO-OP from the QR deep-link
 
 Console prints both the player URL and the booth host URL on start.
 

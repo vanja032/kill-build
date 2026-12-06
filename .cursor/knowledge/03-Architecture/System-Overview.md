@@ -5,15 +5,17 @@ tags: [architecture, overview]
 # System Overview
 
 ```text
-Laptop / TV ──► /booth   (QR + stats host UI)
-Phone        ──► /       (Phaser player game)
-        │  HTTP (local Wi-Fi)
+Laptop / TV ──► /booth   (QR + stats host UI, SSE)
+Phone        ──► /       (Phaser: SOLO or CO-OP)
+        │  HTTP /api  +  WS /ws  (local Wi-Fi)
         ▼
-┌───────────────────┐     REST      ┌────────────────────┐
-│ Vite client       │ ───────────► │ Express + SQLite   │
-│ index + booth     │              │ server/            │
-└───────────────────┘              └────────────────────┘
+┌───────────────────┐  REST+WS  ┌──────────────────────────┐
+│ Vite client       │ ────────► │ Express + SQLite + rooms │
+│ index + booth     │           │ server/                  │
+└───────────────────┘           └──────────────────────────┘
 ```
+
+Co-op details: [[Multiplayer-Overview]].
 
 | Layer | Stack |
 |-------|--------|

@@ -53,7 +53,7 @@ export const SCORING = {
 
 export const TOUCH = {
   /** Dead zone from finger-down origin before aim/move counts. */
-  deadZone: 14,
+  deadZone: 22,
   /** Kept for pad API; direction is unit-length past the dead zone. */
   maxRadius: 120,
 } as const;

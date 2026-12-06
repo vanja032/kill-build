@@ -6,6 +6,24 @@ tags: [decisions, adr]
 
 Use [[Decision-Template|Decision Template]] for new entries. Newest first.
 
+## D-024 — MP upgrades: gated pool, non-pause UI
+
+- **Date:** 2026-12-06
+- **Status:** accepted
+- **Context:** Solo pauses on level-up; co-op must keep the shared room running. Full 20-product Solo pool is not all simulated on the server yet.
+- **Decision:** MP pool grows only when powers are **server-simulated**. Now includes the **full Solo 20-product set**. `UPGRADE_AVAILABLE` to the leveling player; non-blocking strip; 8s timeout auto-pick.
+- **Why:** Keeps co-op smooth and avoids shipping client-only powers that the sim cannot honor.
+- **Consequences:** [[Upgrade-System]], [[Room-Lifecycle]], [[Network-Protocol]], `MatchSimulation`, `MpUpgradeOverlay`.
+
+## D-023 — Server-authoritative multiplayer rebuild
+
+- **Date:** 2026-12-06
+- **Status:** accepted
+- **Context:** Prior multiplayer attempts stuttered; tip `5e3aff8` is stable singleplayer only. Booth needs smooth co-op on LAN phones.
+- **Decision:** Rebuild on `multiplayer` with server-authoritative fixed-tick sim (30 Hz), snapshots (20 Hz), client interpolation (~120 ms), same-origin `/ws` via `ws`. Fixed arena 2400×1400. Menu **CO-OP** / **MP SANDBOX** vs **SOLO** (unchanged `GameScene`). Prediction off until measured. JSON protocol baseline; binary later if needed. Performance sandbox gates full combat integration.
+- **Why:** Separates render from network; avoids Phaser-on-server and viewport-sized world desync; measures before optimizing.
+- **Consequences:** [[Multiplayer-Overview]], [[Multiplayer-Architecture]], [[Network-Protocol]], [[Performance-Strategy]], [[Implementation-Roadmap]].
+
 ## D-022 — Sequential unique powers (no stacks)
 
 - **Date:** 2026-12-05

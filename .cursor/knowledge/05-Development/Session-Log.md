@@ -6,6 +6,324 @@ tags: [dev, log]
 
 Newest first. One entry per completed task or deploy. The `update-knowledge` skill appends it.
 
+## 2026-12-06 — Invisible enemy contact kills
+
+- What shipped: Client only applied `buffer.newest` each frame, skipping intermediate delta ticks — one-shot `enemySpawns` / join keyframe never applied, then `enemyUpdates` ignored unknown ids → server contact damage with no sprites. Fix: apply all `snapshotsAfter(lastAuthTick)` in order; upsert enemies from updates if spawn was missed; clear buffer on ROOM_JOINED.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: hard-refresh retest.
+
+## 2026-12-06 — Auth→auth lerp (true rewind root cause)
+
+- What shipped: Detailed analysis — extrapolate-then-re-pin was still wrong (display ahead of auth → every snap yanked back). `WorldVisualSim` now lerps only between consecutive auth poses; no vel extrapolation past latest auth. Diag `diagAuthLerp.ts` proves pin-after-extrap rewinds (−1px steady / −8px on reverse) and auth→auth seams stay continuous. Clean rebuild `client/dist` (`main-C3_XzqPh.js`) after wiping stale shared `tsbuildinfo`.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: user device retest after hard refresh on :3000.
+
+## 2026-12-06 — Auth-pin + short extrapolate (hit align)
+
+- What shipped: Enemies/remotes reset xy to auth every snapshot; extrapolate ≤~36ms. Fixes mid-move “return to old pose” (overshoot then re-pin) and bullets looking like misses.
+- Notes touched: [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks. (Superseded by auth→auth lerp — pin+extrap still rewound.)
+
+## 2026-12-06 — Remove catch-up rewind mid-move
+
+- What shipped: Proved catch-up-toward-auth rewinds when vel reverses (`diagCatchUpRewind.ts`, −9px toward old auth). Removed all positional catch-up; ballistic vel only + hard snap. Local predictor: no soft auth blend while moving.
+- Notes touched: [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Live diag + no-rewind catch-up
+
+- What shipped: WS diag (`diagVisualRewind.ts`) reproduced stop-phase backward-pull signals; fixed client with velocity integrate + catch-up that strips backward component (avoids both stop rewind and hard-snap skips). Hard snap threshold 220.
+- Notes touched: [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks; Playwright UI pass blocked (browser lock).
+
+## 2026-12-06 — Forward-only entity visuals (no auth chase)
+
+- What shipped: Enemies/remotes integrate velocity forward only; xy updates only on hard snap; reject `tick <= last`. Answers “timestamps?” — not needed for this bug; tick + forward integrate already prevent rewind.
+- Notes touched: [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Snap-back on player stop
+
+- What shipped: No idle park onto lagged auth (camera yank); enemy/remote “behind” test uses pre-update velocity so chase reverses on stop no longer pull to old poses.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Stop entity snap-back to old poses
+
+- What shipped: When visual is ahead of lagged auth, rebase chase target onto visual (enemies + remotes) instead of pulling backward; removed hurt xy-pull toward auth.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Movement flicker root-cause fix
+
+- What shipped: Analysis → (1) CO-OP grid drift off (scrolling grid looked like cell hops), (2) one-shot idle park instead of per-snapshot xy overwrite, (3) no soft yank while moving (predict-first; correct only large error), (4) camera follow lerp 0.22.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Idle self-walk fix (park on auth idle)
+
+- What shipped: Local hull freezes on stick release; parks on auth only when server vx/vy idle; move deadzone 0.2 + larger touch deadzone; server already force-zeros idle velocity.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Fix idle jitter after hard-follow
+
+- What shipped: Soft reconcile again (ignore ~22px, no auth-vx copy while idle); flush input immediately on stop/start so server does not keep moving the parked player.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Drop MP ice coast / hard auth follow
+
+- What shipped: CO-OP player motion uses snappy `MP_MOTION_TUNING`; predictor hard-follows auth (no soft rubber-band); contact shove is a positional nudge only (no enemy ice coast).
+- Notes touched: [[Server-Simulation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Late-match stutter / bullet skip
+
+- What shipped: Reuse spatial-hash buckets; clamp render dt; throttle input to 30 Hz; projectile cap 220 + drop-farthest; shorter snapshot ring; restore 30 Hz enemy poses (cap 40).
+- Notes touched: [[Network-Protocol]], [[Server-Simulation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Hard live enemy cap 40
+
+- What shipped: `maxLive` / `softEnemyCap` 55→40; `spawnEnemyAt` refuses over-cap so wave / scopeCreep / interval spawn share one ceiling.
+- Notes touched: [[Server-Simulation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Respawn muzzle + lower sustained kb/s
+
+- What shipped: Local shots always spawn on predicted muzzle (no 56px reject); ~450ms post-respawn auth lock; enemy pose updates every other tick (~15 Hz) to cut sustained ~150 kb/s.
+- Notes touched: [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — MP status above DOWNED / clarify label
+
+- What shipped: Dropped cryptic `Room live · U N` (upgrade count); status z-index above black masks so room/reconnect shows on DOWNED + controls hint; reconnect text no longer overwritten by live spam.
+- Notes touched: this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Spawn grace + delayed opening wave
+
+- What shipped: Opening enemies wait ~3.2s after match start; join/respawn invuln ~4s (blocks all damage). Fixes dying during controls hint / “no enemies” rush kills.
+- Notes touched: [[Server-Simulation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — CO-OP ping / net badge on HUD
+
+- What shipped: Always sample RTT + snapshot Hz/kbps in CO-OP; compact `PING · Hz · kb/s` under score (color by quality). Full metrics overlay still sandbox-only.
+- Notes touched: [[UI-UX]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Remove mass snap-back keyframes
+
+- What shipped: Dropped periodic ~2s full replaces (rewound every entity); keyframe only after backpressure skip; no ballistic bullet rewind; skip auth sinceSnap reset when visual is ahead (RTT lag).
+- Notes touched: [[Network-Protocol]], [[Client-Interpolation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Fix lost snapshot deltas + keyframe resync
+
+- What shipped: Stop clearing spawn/despawn queues before WS send (backpressure skips were deleting events); commit only after deliver; recovery keyframes after skip; softer contact shove (no hard teleport).
+- Notes touched: [[Network-Protocol]], [[Client-Interpolation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Stop entity hop/yank
+
+- What shipped: Removed mid-error per-snapshot position yank (main teleport cause); softer vel blend; hurt pull toned down; remotes soften vx; predictor ignore/soft back to stable values. Kept enemy pose vx/vy.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Smoother CO-OP sync (enemy vx/vy)
+
+- What shipped: Snapshot bin **v4** enemy pose velocity; removed client contact shove; tighter muzzle gate; stronger hit pull + kill meet at visual sprite; predictor soft-correct a bit more.
+- Notes touched: [[Client-Interpolation]], [[Network-Protocol]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Lower CO-OP enemy density
+
+- What shipped: Soft enemy cap / maxLive 80→55; slightly slower spawn intervals; opening seed bugs 5→4.
+- Notes touched: [[Server-Simulation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Freeze death cam + restore motion sync
+
+- What shipped: Stop camera follow + pause arena grid while dead; freeze death pose; restore local muzzle distance gate; local shove no longer overwrites enemy auth (was desyncing bullets/enemies).
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — Fix post-respawn far muzzle again
+
+- What shipped: Ignore stale dead snapshots after `PLAYER_RESPAWNED`; mark predictor dead on `PLAYER_DIED`; local bullets always spawn on predicted muzzle (removed 40px gate).
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: booth device checklist ticks.
+
+## 2026-12-06 — MP status VFX + ice shove + HUD status
+
+- What shipped: CO-OP ice shove (server auth + local visual); shield/overdrive/qodana rings + poison tint; HUD `SHD`/`OD`; snapshot bin **v3** (`qodanaRadius`/`shield`, `poisonedEnemyIds`). Kept respawn, non-pause upgrades, nearest HP bars.
+- Notes touched: [[Combat]], [[Network-Protocol]], [[UI-UX]], [[Task-Board]], this log.
+- Still open: booth device checklist ticks; Stretch S-1 enemy sprites if desired.
+
+## 2026-12-06 — Booth TOP 10 scores (not last 10)
+
+- What shipped: `/booth` leaderboard uses `stats.top10` (score DESC); title **TOP 10 SCORES**; live SSE upserts by score.
+- Notes touched: [[UI-UX]], [[API]], this log.
+- Still open: device checklist ticks on booth phones.
+
+## 2026-12-06 — Solo-look arena + shared menu/GameOver
+
+- What shipped: Full Solo arena in CO-OP (throttle 20 Hz + camera cull); menu **SOLO | MULTIPLAYER** (sandbox only `?sandbox=1`); CO-OP match end uses shared `GameOverScene` + roster.
+- Notes touched: [[Art-Direction]], [[UI-UX]], [[Task-Board]], this log.
+- Still open: booth device checklist ticks; Stretch S-1 enemy sprites if desired.
+
+## 2026-12-06 — Phase 10 closed (MP-10f host preflight)
+
+- What shipped: Expanded [[Phone-LAN-Checklist]] (feel/VFX/respawn rows); host preflight logged (booth `?play=coop`, gameplay/sandbox `mp:load` 0 errors); MP-10 / Phase 10 → done.
+- Notes touched: [[Phone-LAN-Checklist]], [[Task-Board]], [[Implementation-Roadmap]], [[Performance-Benchmarks]], this log.
+- Still open: booth operator ticks device rows on real phones; Stretch S-1–S-4 if desired.
+
+## 2026-12-06 — MP-11b bullet sprites + combat VFX
+
+- What shipped: Pooled Solo bullet sprites in CO-OP; snapshot `combatFx` (pulse/fuse) + `markedEnemyIds`; KillFx.pulse rings; magenta mark stroke on YouTrack targets.
+- Notes touched: [[Task-Board]], [[Client-Interpolation]], [[Combat]], [[Network-Protocol]], this log.
+- Still open: phone LAN checklist (MP-10f) to close Phase 10.
+
+## 2026-12-06 — Fix bullets tunneling through enemies
+
+- What shipped: Swept segment→circle bullet hits (30 Hz was missing small foes); BULLET_RADIUS 6; on HP drop pull visual to auth + white flash; hurt enemies prioritize HP bars.
+- Notes touched: [[Client-Interpolation]], [[Combat]], this log.
+- Still open: bullet sprites in MP; combat event VFX; phone LAN checklist.
+
+## 2026-12-06 — Fix post-respawn muzzle + player jump
+
+- What shipped: `hardResync` on `PLAYER_RESPAWNED` (no reset to 0,0); keep local sprite/camera across death; sync player before applying projectile spawns; muzzle offset 36 matches server.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: bullet sprites in MP; combat event VFX; phone LAN checklist.
+
+## 2026-12-06 — Fix auth rewind (all objects snap back)
+
+- What shipped: Stop mutating auth in `step` (that drifted ahead then snapped to server every tick). Chase `auth + vel*sinceSnap` instead; remotes same pattern; vel from real sinceSnap dt.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: bullet sprites in MP; combat event VFX; phone LAN checklist.
+
+## 2026-12-06 — Fix CO-OP rubber-band snap-back
+
+- What shipped: Enemies chase extrapolated auth (no 45% per-snap yank + dual corr); soften pose-delta velocity; local predictor ignores rearward RTT lag; gentler remote soft blend.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: bullet sprites in MP; combat event VFX; phone LAN checklist.
+
+## 2026-12-06 — CO-OP crowd stutter fix
+
+- What shipped: Cap HP bars to 10 nearest damaged enemies + bar pool; fill-only enemy cubes (no stroke); MP `ArenaBackdrop` lite mode (skip full-world Graphics redraw); dirty fillStyle on bars.
+- Notes touched: [[Client-Interpolation]], [[UI-UX]], [[Art-Direction]], [[Performance-Strategy]], this log.
+- Still open: bullet sprites in MP; combat event VFX; phone LAN checklist.
+
+## 2026-12-06 — Solo→MP feel parity batch
+
+- What shipped: CO-OP `ArenaBackdrop`, `DamageFlash` on HP drop, `ControlsHint` gate, HUD `maxHp` from snapshots (binary v2), enemy strokes + `EnemyHealthBar` + live radius, Junie/Air Solo-sized styling.
+- Notes touched: [[Upgrade-System]], [[Task-Board]], [[Network-Protocol]], this log.
+- Still open: bullet sprites in MP; combat event VFX (fuse/pulse/mark); phone LAN checklist.
+
+## 2026-12-06 — Phone CO-OP hardening
+
+- What shipped: MP resize/visibility pad reset; WS auto-reconnect + resume; metrics overlay sandbox-only; strip `?play=coop` after join; [[Phone-LAN-Checklist]].
+- Notes touched: [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: run checklist on real booth phones → then mark Phase 10 done.
+
+## 2026-12-06 — Binary WORLD_SNAPSHOT
+
+- What shipped: Shared `encodeSnapshotMessage` / `decodeSnapshotMessage`; server sends binary snaps; client `arraybuffer` decode; loadClients understands binary. Gameplay avg snap **~227 B** (was ~1.3 KB JSON), inbound **~221 kbps**.
+- Notes touched: [[Network-Protocol]], [[Performance-Benchmarks]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: phone LAN pass to close Phase 10.
+
+## 2026-12-06 — Tighter MP hit contact feel
+
+- What shipped: On kill, snap nearest bullet + 1-frame enemy flash to auth pose; stronger enemy snap-blend; server `BULLET_RADIUS` 7→5.
+- Notes touched: this log.
+- Still open: phone LAN pass; binary if needed.
+
+## 2026-12-06 — Fix MP bullet visuals vs hits
+
+- What shipped: Visual bullets keep server vx/vy (no live-aim rewrite — broke with 2+ players); local muzzle only nudges origin; kill FX at auth enemy pose + cull nearby bullets; tighter enemy catch-up.
+- Notes touched: this log.
+- Still open: phone LAN pass; binary if needed.
+
+## 2026-12-06 — Enemy compact snapshots + CO-OP audio
+
+- What shipped: Gameplay `enemySpawns` / `enemyDespawnIds` / `enemyUpdates` (no type/vx/vy on poses); client velocity from pose deltas; CO-OP BGM + throttled bullet SFX. Gameplay avg snap **~1.3 KB** (was ~1.7 KB after proj deltas).
+- Notes touched: [[Network-Protocol]], [[Performance-Benchmarks]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: binary if needed; phone LAN pass.
+
+## 2026-12-06 — Projectile spawn/despawn snapshots
+
+- What shipped: Gameplay `projectileSpawns` / `projectileDespawnIds` (INITIAL keyframe); sandbox keeps full stream; 0.1 quantize; client TTL + ballistics. Gameplay avg snap **~1.7 KB** (was ~8.2 KB).
+- Notes touched: [[Network-Protocol]], [[Performance-Benchmarks]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: enemy deltas / binary; phone LAN pass; audio parity.
+
+## 2026-12-06 — MP client hitch pass (FX / render)
+
+- What shipped: Lighter MP KillFx budget; batched projectile Graphics; HUD/metrics DOM dirty/throttle; reuse visual out-buffers; aura radius dirty updates. Rebuilt dist + :3000.
+- Notes touched: [[Performance-Benchmarks]], this log.
+- Still open: binary snapshots; phone FPS pass; audio parity.
+
+## 2026-12-06 — Phase 10 soak + KillFx / tool-about
+
+- What shipped: MP KillFx on enemy despawn; non-pause tool-about toast after upgrade pick; `loadClients` METRICS soak (gameplay / heavy / stress); rebuilt `client/dist` + restarted :3000.
+- Notes touched: [[Performance-Benchmarks]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: binary/projectile event compression; booth Wi-Fi phone pass; audio parity.
+
+## 2026-12-06 — MP full upgrade + HUD parity
+
+- What shipped: Entire Solo upgrade catalog in `mpUpgrades.ts` + MatchSimulation (crit, parallel/burst/multidir, explode, TeamCity pulse, YouTrack mark, Qodana weaken, regen, shield/heal, DataGrip fill, RustRover DR, etc.). Solo-style `Hud` in CO-OP. Rebuilt client dist.
+- Notes touched: [[Upgrade-System]], [[Room-Lifecycle]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: Phase 10 soak/optimize; audio/VFX polish; real-phone pass.
+
+## 2026-12-06 — MP upgrades batch 2 + Phase 9 close
+
+- What shipped: Air agents (1→2→4), PyCharm poison DoT, WebStorm aura on authoritative sim; snapshot agents/auraRadius + client render; rebuilt `client/dist` for :3000. Phase 9 marked done (QR coop + live lobby).
+- Notes touched: [[Upgrade-System]], [[Room-Lifecycle]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: remaining Solo upgrade products; HUD/VFX parity; Phase 10 soak.
+
+## 2026-12-06 — MP Phase 8–9 match persist + booth coop
+
+- What shipped: Phase 8 — `MATCH_ENDED` roster, SQLite per seat, match overlay, room dispose. Phase 9 start — QR `?play=coop` deep-link + auto CO-OP, booth live lobby (`/api/booth/live` + SSE `lobby`), host copy updated for co-op.
+- Notes touched: [[Room-Lifecycle]], [[Network-Protocol]], [[Local-Deployment]], [[Implementation-Roadmap]], [[Task-Board]], this log.
+- Still open: finish Phase 9 polish on real phones; Phase 10 optimize/soak.
+
+## 2026-12-06 — MP Phase 7 non-pause upgrades
+
+- What shipped: Shared IDEA/CLion/Junie pool (`mpUpgrades.ts`); server level-up offers + timeout auto-pick; pierce/fire/move/overdrive/chain/Junie orbit+shoot; `UPGRADE_AVAILABLE`/`ACQUIRED`; non-pause `MpUpgradeOverlay` strip; Junie orb in snapshots/renderer; prediction uses `moveSpeed`.
+- Notes touched: [[Upgrade-System]], [[Room-Lifecycle]], [[Network-Protocol]], [[Implementation-Roadmap]], [[Task-Board]], [[Decision-Log]] D-024, this log.
+- Still open: Phase 8 SQLite match persist; expand MP upgrade pool later.
+
+## 2026-12-06 — MP Phase 6 death/respawn
+
+- What shipped: 10s respawn cooldown, `PLAYER_DIED`/`PLAYER_RESPAWNED`, client DOWNED overlay + auto respawn request, booth SSE graveyard on death (no mid-run SQLite). Fail only if no living and no pending respawns. Keeps kills; full HP on revive.
+- Notes touched: [[Room-Lifecycle]], [[Implementation-Roadmap]], [[Task-Board]], [[Network-Protocol]], this log.
+- Still open: Phase 7 upgrades, Phase 8 SQLite match persist.
+
+## 2026-12-06 — Local move prediction
+
+- What shipped: `LocalPlayerPredictor` — 60 FPS ice-move on client, soft reconcile to server (ignore &lt;14px / hard snap &gt;96px). Fixes choppy 20 Hz local movement.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: remote-player smoothness if peers still look jerky.
+
+## 2026-12-06 — Fix CO-OP stutter
+
+- What shipped: Interp relative to newest snapshot (no Date/performance clock mix); local player undelayed; soft camera follow once; no per-frame setSize; sandbox/co-op room isolation; sim monotonic snapshot time.
+- Notes touched: [[Client-Interpolation]], this log.
+- Still open: optional local prediction if stick still feels late on phones.
+
+## 2026-12-06 — MP Phase 4–5 enemies + combat
+
+- What shipped: Authoritative enemy spawn/chase (all 7 types), spatial hash, auto-fire projectiles, bullet/contact damage, kill→deadline, match COMPLETED/FAILED. Gameplay load ~2.7 Mbps @ 5p. Soft caps 80 enemies / 150 bullets.
+- Notes touched: [[Implementation-Roadmap]], [[Performance-Benchmarks]], [[Task-Board]], [[Server-Simulation]], this log.
+- Still open: respawn/graveyard, upgrades, SQLite match persist, binary protocol.
+
+## 2026-12-06 — Multiplayer foundation + perf sandbox
+
+- What shipped: Phase 0–3 start on `multiplayer` — shared protocol/sim, `/ws` RoomManager, authoritative ice-move, snapshot interpolation, MP SANDBOX presets, metrics overlay, `npm run mp:load`. Menu CO-OP / SOLO / MP SANDBOX. Decision D-023.
+- Notes touched: [[Multiplayer-Overview]], [[Multiplayer-Architecture]], [[Network-Protocol]], [[Server-Simulation]], [[Client-Interpolation]], [[Performance-Strategy]], [[Implementation-Roadmap]], [[Decision-Log]], [[Task-Board]], this log.
+- Still open: real enemies/combat, binary snapshots, Phase 3 acceptance numbers from device runs.
+
 ## 2026-12-05 — Backup branch + ship polish batch
 
 - What shipped: Committed booth polish (audio, menu ambient, FS layout, GameOver grid, spawn/collision, ice bump) on `main`; tagged snapshot on `backup/booth-event` for further main development.

@@ -43,6 +43,7 @@ export class MenuScene extends Phaser.Scene {
     this.scene.stop('GameOver');
     this.scene.stop('Game');
     this.scene.stop('Upgrade');
+    this.scene.stop('Multiplayer');
     this.cameras.main.setBackgroundColor(NEON.bg);
 
     // Scene instances are reused — clear stale GO refs from the last visit.
@@ -55,13 +56,31 @@ export class MenuScene extends Phaser.Scene {
     this.fullscreen = new FullscreenToggle(this.game);
 
     const existing = this.registry.get('nickname');
+    const boothCoop =
+      typeof location !== 'undefined' &&
+      new URLSearchParams(location.search).get('play') === 'coop';
     this.nickname = new NicknameInput(undefined, {
       initial: typeof existing === 'string' ? existing : undefined,
+      boothCoop,
       onStart: (nick) => {
+        this.registry.set('nickname', nick);
+        this.registry.set('mpLaunch', { nickname: nick, sandbox: false });
+        void requestLandscapeLock();
+        this.teardownDom();
+        this.scene.start('Multiplayer');
+      },
+      onSolo: (nick) => {
         this.registry.set('nickname', nick);
         void requestLandscapeLock();
         this.teardownDom();
         this.scene.start('Game');
+      },
+      onSandbox: (nick) => {
+        this.registry.set('nickname', nick);
+        this.registry.set('mpLaunch', { nickname: nick, sandbox: true });
+        void requestLandscapeLock();
+        this.teardownDom();
+        this.scene.start('Multiplayer');
       },
     });
 
@@ -115,7 +134,7 @@ export class MenuScene extends Phaser.Scene {
       root.className = 'kb-menu';
       root.innerHTML = `
         <h1>KILL//BUILD</h1>
-        <p class="tag">Kill bugs. Build power. Ship or die.</p>
+        <p class="tag">Kill bugs. Build power. Solo or Multiplayer.</p>
         <p class="stats">LOADING BOOTH STATS…</p>
       `;
       const stats = root.querySelector('.stats');

@@ -1,7 +1,11 @@
 /**
  * @kill-build/shared — shared TypeScript contracts.
  * Run/API types used by both client and server (D-009, D-013, D-014).
+ * Multiplayer protocol + pure sim helpers (D-023).
  */
+
+export * from './protocol/index.js';
+export * from './sim/index.js';
 
 export type RunOutcome = 'saved' | 'failed_hp' | 'failed_time';
 
@@ -58,6 +62,7 @@ export interface HighScore {
 }
 
 export interface TopScoreEntry {
+  id?: number;
   nickname: string;
   score: number;
   saved: boolean;
@@ -77,8 +82,9 @@ export type FailedRunEntry = RecentRunEntry;
 export interface StatsResponse {
   totalSaved: number;
   highScore: HighScore | null;
+  /** Best scores for the booth QR screen leaderboard. */
   top10: TopScoreEntry[];
-  /** Newest successful runs first — booth main screen “last 10 winners”. */
+  /** Newest successful runs (optional feeds); booth leaderboard uses `top10`. */
   recentSaved: RecentRunEntry[];
   /** Newest failed runs first — booth host animates these as dead players. */
   recentFailed: RecentRunEntry[];

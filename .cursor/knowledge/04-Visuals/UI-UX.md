@@ -6,28 +6,29 @@ tags: [visuals, ui]
 
 ## HUD (in-run)
 
-- **Left:** Health line bar (`HP`)
+- **Left:** Health line bar (`HP`); CO-OP also shows `SHD n` / `OD` under HP when Toolbox shield or CLion overdrive is active
 - **Right:** XP line bar (level progress)
-- **Center:** Timer + score + Deadline bar
+- **Center:** Timer + score + Deadline bar; CO-OP also shows `PING … · Hz · kb/s` (color = good/ok/bad)
 
 ## World-space (in-run)
 
-- Every enemy shows a **small HP bar above its body** (`ui/EnemyHealthBar`). Width scales with enemy size; fill turns red at ≤35% HP.
+- Damaged enemies show a **small HP bar above the body** (`ui/EnemyHealthBar`). Width scales with enemy size; fill turns red at ≤35% HP. **CO-OP** only draws up to **14** nearest damaged bars (pool + cull; hurt enemies prioritized) so crowds stay smooth.
+- **CO-OP status VFX:** shield ring + cyan hull stroke; overdrive orange hull; Qodana purple radius ring; poison green fill/stroke on DoT targets.
 
 ## Surfaces
 
 | Surface | Who | Content |
 |---------|-----|---------|
-| **Booth host** (`/booth`) | Laptop / big screen | Clean JetBrains badge; join panel (steps + QR); live stats + last 10 winners; up to **200** failed pilots fall in realtime (SSE) — **not** the Phaser game |
+| **Booth host** (`/booth`) | Laptop / big screen | Clean JetBrains badge; join panel (steps + QR); live stats + **top 10 scores**; up to **200** failed pilots fall in realtime (SSE) — **not** the Phaser game |
 | **Player game** (`/`) | Phones | Phaser Menu / Game / Upgrade / GameOver |
 
 ## Player overlay flows
 
 | Screen | Content |
 |--------|---------|
-| Menu | Title + stats; **DOM** nickname + Start. Soft keyboard uses `overlays-content` + centered editing form; Phaser/`#game-container` size is frozen while typing (no right-edge gap). Canvas behind chrome: `MenuAmbient` — cyan player cube drifts and fires animated bullets into empty space |
+| Menu | Title + stats; **DOM** nickname + **SOLO | MULTIPLAYER**. Soft keyboard uses centered editing form; Phaser host frozen while typing. Booth QR (`?play=coop`) auto-joins Multiplayer. Sandbox only via `?sandbox=1`. Canvas: `MenuAmbient` |
 | Upgrade | Responsive 3 cards (fit short landscape); Junie blurb/title depends on stack; pause world; large tap targets; Lv N/3 |
-| Game Over | Big banner `CONGRATS` / `EXCEPTION` above `DEADLINE SAVED` / `BUILD FAILED`; lime `Player {nickname}` under the title; kills/score/time; silent auto-save (no SAVED AS); Play Again / Menu; time unit uses small `s`. Backdrop is only a semi-transparent grid — **lime** on win, **red** on fail (DOM panel transparent) |
+| Game Over | Shared Solo/CO-OP chrome: banner `CONGRATS` / `EXCEPTION`, `DEADLINE SAVED` / `BUILD FAILED`, player line, kills/score/time; CO-OP adds roster list. Solo silent `/api/runs` save; CO-OP already persisted server-side. Play Again restarts same mode; Menu returns home. Backdrop grid lime/red |
 
 ## Mobile first
 

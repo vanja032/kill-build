@@ -71,3 +71,15 @@ export function playBullet(scene: Phaser.Scene): void {
     detune: Math.floor((Math.random() - 0.5) * 180),
   });
 }
+
+let lastBulletAt = 0;
+
+/** Rate-limited bullet chirp for co-op (burst/multidir would otherwise spam voices). */
+export function playBulletThrottled(scene: Phaser.Scene, minGapMs = 50): void {
+  const now = performance.now();
+  if (now - lastBulletAt < minGapMs) {
+    return;
+  }
+  lastBulletAt = now;
+  playBullet(scene);
+}

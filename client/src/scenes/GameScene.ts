@@ -49,6 +49,16 @@ export interface RunResult {
   deadlineFill: number;
   score: number;
   reason: 'deadline' | 'hp' | 'time';
+  /** Solo default; CO-OP uses shared GameOver chrome. */
+  mode?: 'solo' | 'coop';
+  roster?: Array<{
+    nickname: string;
+    kills: number;
+    score: number;
+    deaths: number;
+    level: number;
+    you?: boolean;
+  }>;
 }
 
 interface PoisonState {
@@ -925,6 +935,7 @@ export class GameScene extends Phaser.Scene {
         saved,
       }),
       reason,
+      mode: 'solo',
     };
     this.registry.set('runResult', result);
     this.scene.stop('Menu');

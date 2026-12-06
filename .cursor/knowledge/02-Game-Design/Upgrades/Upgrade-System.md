@@ -4,9 +4,11 @@ tags: [design, upgrades]
 
 # Upgrade System
 
-On level-up (see [[Progression]]), the game pauses and offers **up to 3 cards**. Player picks **1**. Each card unlocks a **unique power** once per run. After the pick, a black **tool about** panel shows a longer JetBrains product description; **OK** resumes play.
+On level-up (see [[Progression]]), **Solo** pauses and offers **up to 3 cards**. Player picks **1**. Each card unlocks a **unique power** once per run. After the pick, a black **tool about** panel shows a longer JetBrains product description; **OK** resumes play.
 
-Implemented: config-driven defs in `client/src/upgrades/defs.ts`, eligibility in `pool.ts`, derive in `powers.ts`, apply in `apply.ts`, cards in `UpgradeScene`. Draft tunables in `UPGRADES` / `PROGRESSION` ([[Decision-Log|D-008]], [[Decision-Log|D-022]]).
+**Multiplayer:** **non-pause** picker. Server owns eligibility + apply (`mpUpgrades.ts`). **Full Solo product set** (20 × 3) is now in the MP pool and simulated authoritatively. Feel parity (arena backdrop lite, damage flash, controls hint, capped enemy HP bars) reused from Solo client visuals.
+
+Implemented Solo: `client/src/upgrades/*` + `UpgradeScene`. MP: `shared/src/sim/mpUpgrades.ts` + `MpUpgradeOverlay`. Draft tunables in `UPGRADES` / `PROGRESSION` / `MP_PROGRESSION` ([[Decision-Log|D-008]], [[Decision-Log|D-022]], [[Decision-Log|D-024]]).
 
 ## Rules
 

@@ -50,7 +50,7 @@ Stored in [[Database]] as `time_left`. Extra fields are ignored. Missing or inva
 }
 ```
 
-`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "nickname", "score", "saved" }`. `recentSaved` is the last 10 wins for the booth main list. `recentFailed` is newest-first failed runs (up to 200) for the booth graveyard. Menu shows total saved and high score (MVP-6). GameOver posts via `client/src/api/client.ts`.
+`highScore` is `{ "nickname", "score" }` when a run exists. `top10` items are `{ "id?", "nickname", "score", "saved" }` — **best scores** for the booth QR leaderboard. `recentSaved` is newest wins (optional). `recentFailed` is newest-first failed runs (up to 200) for the booth graveyard. Menu shows total saved and high score (MVP-6). GameOver posts via `client/src/api/client.ts`.
 
 ## Related
 

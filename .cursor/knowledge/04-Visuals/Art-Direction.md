@@ -23,7 +23,7 @@ MVP: **cubes only** — colored `Phaser.GameObjects.Rectangle` placeholders with
 
 Menu nickname screen: `visuals/MenuAmbient` — dim cyan player cube + muzzle sparks firing the real bullet sprite loop into empty space (soft motes), behind DOM chrome.
 
-In-run arena: animated neon void (`visuals/ArenaBackdrop`) — static floor rects + redrawn FX layer (scrolling circuit grid, soft blooms, data motes, code-rain streaks, circuit hubs, ambient pulse rings, dual scan sweeps, pulsing corner ticks). Kept light for mobile; camera `roundPixels` + post-physics HP bar sync to avoid start-of-run shimmer.
+In-run arena: animated neon void (`visuals/ArenaBackdrop`) — static floor rects + FX layer (scrolling circuit grid, soft blooms, data motes, code-rain streaks, circuit hubs, ambient pulse rings, dual scan sweeps, pulsing corner ticks). Same look in Solo and CO-OP; FX redraw ~20 Hz and **camera-culled** so dense fights stay smooth.
 
 Kill FX (`visuals/KillFx`): short neon shard burst + expanding ring on every enemy death (contact/hurt and bullet paths), tinted by enemy kind.
 

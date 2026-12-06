@@ -1,6 +1,6 @@
 /**
  * ArenaBackdrop — animated neon void floor for the large follow-camera arena.
- * Lightweight: one Graphics redraw per frame, capped FX for mobile.
+ * Same Solo look everywhere; redraw is throttled + camera-culled for CO-OP load.
  */
 import Phaser from 'phaser';
 import { GAME } from '../config/constants';
@@ -49,7 +49,20 @@ interface PulseRing {
   color: number;
 }
 
+export interface ArenaBackdropOptions {
+  /**
+   * @deprecated Kept for callers; full look is always on. Optimization is
+   * throttle + camera cull, not stripping FX.
+   */
+  lite?: boolean;
+}
+
+/** Target FX redraw rate — border pulse stays every frame. */
+const REDRAW_HZ = 20;
+const GRID_STEP = 64;
+
 export class ArenaBackdrop {
+  private readonly scene: Phaser.Scene;
   /** Static void — not cleared each frame (avoids flash when gfx redraws). */
   private readonly floor: Phaser.GameObjects.Rectangle;
   private readonly playFloor: Phaser.GameObjects.Rectangle;
@@ -66,11 +79,20 @@ export class ArenaBackdrop {
   private scanY = 0;
   private scanX = 0;
   private pulseAcc = 0;
+  private redrawAcc = 0;
   private worldW = 0;
   private worldH = 0;
   private inset = GAME.arenaInset;
+  /** Freeze grid drift / motes (e.g. local death wait) without hiding the floor. */
+  private paused = false;
+  /**
+   * When false, grid lines stay world-fixed (CO-OP). Scrolling grid + camera follow
+   * made a parked player look like it was sliding across cells.
+   */
+  private gridDrifts = true;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, _opts: ArenaBackdropOptions = {}) {
+    this.scene = scene;
     this.floor = scene.add
       .rectangle(0, 0, 10, 10, NEON_HEX.bg, 1)
       .setDepth(-5)
@@ -111,8 +133,11 @@ export class ArenaBackdrop {
     this.streaks.length = 0;
     this.hubs.length = 0;
     this.pulses.length = 0;
+    this.gfx.clear();
+    this.gfx.setVisible(true);
 
-    for (let i = 0; i < 32; i += 1) {
+    // Slightly leaner than the original Solo counts — same look, cheaper fill.
+    for (let i = 0; i < 20; i += 1) {
       this.motes.push({
         x: inset + Math.random() * playW,
         y: inset + Math.random() * playH,
@@ -124,7 +149,7 @@ export class ArenaBackdrop {
       });
     }
 
-    for (let i = 0; i < 14; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
       this.streaks.push({
         x: inset + Math.random() * playW,
         y: inset + Math.random() * playH,
@@ -135,10 +160,10 @@ export class ArenaBackdrop {
       });
     }
 
-    const step = 56 * 2;
+    const step = GRID_STEP * 2;
     for (let x = inset + step; x < worldW - inset; x += step) {
       for (let y = inset + step; y < worldH - inset; y += step) {
-        if (Math.random() < 0.45) {
+        if (Math.random() < 0.35) {
           this.hubs.push({ x, y, phase: Math.random() * Math.PI * 2 });
         }
       }
@@ -180,16 +205,32 @@ export class ArenaBackdrop {
     );
     this.scanY = inset;
     this.scanX = inset;
+    this.redrawAcc = 1;
     this.redraw();
   }
 
+  setPaused(paused: boolean): void {
+    this.paused = paused;
+  }
+
+  /** CO-OP: keep grid world-fixed so idle players do not appear to drift on cells. */
+  setGridDrift(enabled: boolean): void {
+    this.gridDrifts = enabled;
+    if (!enabled) {
+      this.gridShift = 0;
+    }
+  }
+
   update(deltaMs: number): void {
-    if (this.worldW < 2) {
+    if (this.worldW < 2 || this.paused) {
       return;
     }
     const dt = deltaMs / 1000;
     this.t += dt;
-    this.gridShift = (this.gridShift + dt * 12) % 56;
+
+    if (this.gridDrifts) {
+      this.gridShift = (this.gridShift + dt * 12) % GRID_STEP;
+    }
     this.scanY += dt * 55;
     this.scanX += dt * 42;
     if (this.scanY > this.worldH - this.inset) {
@@ -247,7 +288,7 @@ export class ArenaBackdrop {
       });
     }
     for (let i = this.pulses.length - 1; i >= 0; i -= 1) {
-      const p = this.pulses[i];
+      const p = this.pulses[i]!;
       p.life -= dt;
       p.r += (p.maxR - p.r) * Math.min(1, dt * 2.2);
       if (p.life <= 0) {
@@ -259,7 +300,11 @@ export class ArenaBackdrop {
     this.border.setStrokeStyle(2, NEON_HEX.cyan, 0.55 + pulse * 0.25);
     this.inner.setStrokeStyle(1, NEON_HEX.cyan, 0.12 + pulse * 0.12);
 
-    this.redraw();
+    this.redrawAcc += dt;
+    if (this.redrawAcc >= 1 / REDRAW_HZ) {
+      this.redrawAcc = 0;
+      this.redraw();
+    }
   }
 
   destroy(): void {
@@ -270,14 +315,42 @@ export class ArenaBackdrop {
     this.inner.destroy();
   }
 
+  private viewBounds(): { left: number; top: number; right: number; bottom: number } {
+    const inset = this.inset;
+    const cam = this.scene.cameras?.main;
+    if (!cam || cam.width < 2) {
+      return {
+        left: inset,
+        top: inset,
+        right: this.worldW - inset,
+        bottom: this.worldH - inset,
+      };
+    }
+    const pad = 80;
+    const left = Math.max(inset, cam.worldView.left - pad);
+    const top = Math.max(inset, cam.worldView.top - pad);
+    const right = Math.min(this.worldW - inset, cam.worldView.right + pad);
+    const bottom = Math.min(this.worldH - inset, cam.worldView.bottom + pad);
+    return { left, top, right, bottom };
+  }
+
   private redraw(): void {
     const g = this.gfx;
     const inset = this.inset;
     const w = this.worldW;
     const h = this.worldH;
+    const view = this.viewBounds();
     g.clear();
 
     for (const orb of this.orbs) {
+      if (
+        orb.x + orb.r < view.left ||
+        orb.x - orb.r > view.right ||
+        orb.y + orb.r < view.top ||
+        orb.y - orb.r > view.bottom
+      ) {
+        continue;
+      }
       const a = 0.035 + Math.sin(orb.phase) * 0.015;
       g.fillStyle(orb.color, a);
       g.fillCircle(orb.x, orb.y, orb.r);
@@ -285,35 +358,44 @@ export class ArenaBackdrop {
       g.fillCircle(orb.x, orb.y, orb.r * 0.55);
     }
 
-    const step = 56;
+    const step = GRID_STEP;
     const shift = this.gridShift;
     const pulse = 0.18 + Math.sin(this.t * 1.2) * 0.06;
     g.lineStyle(1, NEON_HEX.cyan, pulse);
-    for (let x = inset - step + shift; x <= w - inset; x += step) {
-      if (x < inset) continue;
-      g.lineBetween(x, inset, x, h - inset);
+    const x0 = Math.floor((view.left - (inset - step + shift)) / step) * step + (inset - step + shift);
+    for (let x = x0; x <= view.right; x += step) {
+      if (x < inset || x > w - inset) continue;
+      if (x < view.left - 2 || x > view.right + 2) continue;
+      g.lineBetween(x, Math.max(inset, view.top), x, Math.min(h - inset, view.bottom));
     }
-    for (let y = inset - step + shift * 0.65; y <= h - inset; y += step) {
-      if (y < inset) continue;
-      g.lineBetween(inset, y, w - inset, y);
+    const y0 =
+      Math.floor((view.top - (inset - step + shift * 0.65)) / step) * step +
+      (inset - step + shift * 0.65);
+    for (let y = y0; y <= view.bottom; y += step) {
+      if (y < inset || y > h - inset) continue;
+      if (y < view.top - 2 || y > view.bottom + 2) continue;
+      g.lineBetween(Math.max(inset, view.left), y, Math.min(w - inset, view.right), y);
     }
 
     g.lineStyle(1, NEON_HEX.magenta, pulse * 0.45);
     for (let x = inset - step + shift; x <= w - inset; x += step * 4) {
       if (x < inset) continue;
-      g.lineBetween(x, inset, x, h - inset);
+      if (x < view.left - 2 || x > view.right + 2) continue;
+      g.lineBetween(x, Math.max(inset, view.top), x, Math.min(h - inset, view.bottom));
     }
 
-    // Vertical code-rain streaks
     for (const s of this.streaks) {
+      if (s.x < view.left - 4 || s.x > view.right + 4) continue;
+      if (s.y < view.top - s.len || s.y - s.len > view.bottom) continue;
       g.lineStyle(1, s.color, s.alpha);
       g.lineBetween(s.x, s.y - s.len, s.x, s.y);
       g.fillStyle(s.color, s.alpha * 1.4);
       g.fillRect(s.x - 1, s.y - 1, 2, 2);
     }
 
-    // Circuit hubs
     for (const hub of this.hubs) {
+      if (hub.x < view.left - 10 || hub.x > view.right + 10) continue;
+      if (hub.y < view.top - 10 || hub.y > view.bottom + 10) continue;
       const a = 0.15 + Math.sin(hub.phase) * 0.12;
       g.fillStyle(NEON_HEX.cyan, a);
       g.fillRect(hub.x - 2, hub.y - 2, 4, 4);
@@ -321,23 +403,29 @@ export class ArenaBackdrop {
       g.strokeCircle(hub.x, hub.y, 6 + Math.sin(hub.phase) * 2);
     }
 
-    // Ambient expanding rings
     for (const p of this.pulses) {
+      if (p.x + p.r < view.left || p.x - p.r > view.right) continue;
+      if (p.y + p.r < view.top || p.y - p.r > view.bottom) continue;
       const a = Math.max(0, p.life) * 0.22;
       g.lineStyle(1.5, p.color, a);
       g.strokeCircle(p.x, p.y, p.r);
     }
 
-    // Dual scan sweeps
     const scanAlpha = 0.1 + Math.sin(this.t * 3) * 0.04;
-    g.lineStyle(2, NEON_HEX.cyan, scanAlpha);
-    g.lineBetween(inset, this.scanY, w - inset, this.scanY);
-    g.lineStyle(8, NEON_HEX.cyan, scanAlpha * 0.25);
-    g.lineBetween(inset, this.scanY, w - inset, this.scanY);
-    g.lineStyle(2, NEON_HEX.magenta, scanAlpha * 0.7);
-    g.lineBetween(this.scanX, inset, this.scanX, h - inset);
+    if (this.scanY >= view.top - 4 && this.scanY <= view.bottom + 4) {
+      g.lineStyle(2, NEON_HEX.cyan, scanAlpha);
+      g.lineBetween(Math.max(inset, view.left), this.scanY, Math.min(w - inset, view.right), this.scanY);
+      g.lineStyle(8, NEON_HEX.cyan, scanAlpha * 0.25);
+      g.lineBetween(Math.max(inset, view.left), this.scanY, Math.min(w - inset, view.right), this.scanY);
+    }
+    if (this.scanX >= view.left - 4 && this.scanX <= view.right + 4) {
+      g.lineStyle(2, NEON_HEX.magenta, scanAlpha * 0.7);
+      g.lineBetween(this.scanX, Math.max(inset, view.top), this.scanX, Math.min(h - inset, view.bottom));
+    }
 
     for (const m of this.motes) {
+      if (m.x < view.left - 4 || m.x > view.right + 4) continue;
+      if (m.y < view.top - 4 || m.y > view.bottom + 4) continue;
       const twinkle = 0.35 + Math.sin(m.phase) * 0.35;
       g.fillStyle(m.color, twinkle);
       g.fillRect(m.x - m.size / 2, m.y - m.size / 2, m.size, m.size);

@@ -6,6 +6,7 @@ import { MenuScene } from '../scenes/MenuScene';
 import { GameScene } from '../scenes/GameScene';
 import { UpgradeScene } from '../scenes/UpgradeScene';
 import { GameOverScene } from '../scenes/GameOverScene';
+import { MultiplayerGameScene } from '../multiplayer/MultiplayerGameScene';
 
 function initialSize(): { width: number; height: number } {
   const w = window.innerWidth || 1280;
@@ -47,7 +48,7 @@ export function createGame(parent: string): Phaser.Game {
         debug: false,
       },
     },
-    scene: [MenuScene, GameScene, UpgradeScene, GameOverScene],
+    scene: [MenuScene, GameScene, UpgradeScene, GameOverScene, MultiplayerGameScene],
   };
 
   const game = new Phaser.Game(config);

@@ -11,10 +11,11 @@ Node + Express + `node:sqlite` under `server/` ([[Decision-Log|D-016]]), written
 ```text
 server/
 └── src/
-    ├── index.ts         # listen, body limit, static client, LAN log
-    ├── booth/           # lanUrls for QR
+    ├── index.ts         # HTTP server, body limit, static client, attach /ws
+    ├── booth/           # lanUrls for QR + liveHub SSE
     ├── routes/          # /api/booth, /api/runs, /api/stats
     ├── db/              # connection + parameterized SQL
+    ├── multiplayer/     # RoomManager, GameRoom, sim scheduler, /ws (D-023)
     └── validation/      # run payload checks
 ```
 

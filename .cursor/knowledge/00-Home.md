@@ -27,6 +27,7 @@ Obsidian vault for the JetBrains booth game: a 2D top-down survival shooter (Ent
 ### [[03-Architecture/System-Overview|03 — Architecture]]
 - [[03-Architecture/System-Overview|System Overview]] · [[03-Architecture/Game-Architecture|Game]] · [[03-Architecture/Backend-Architecture|Backend]]
 - [[03-Architecture/Gameplay-Data|Gameplay Data]] · [[03-Architecture/Database|Database]] · [[03-Architecture/API|API]] · [[03-Architecture/Local-Deployment|Local Deployment]]
+- Multiplayer: [[Multiplayer-Overview]] · [[Multiplayer-Architecture]] · [[Network-Protocol]] · [[Server-Simulation]] · [[Client-Interpolation]] · [[Room-Lifecycle]] · [[Performance-Strategy]] · [[Performance-Benchmarks]] · [[Implementation-Roadmap]]
 
 ### [[04-Visuals/Art-Direction|04 — Visuals]]
 - [[04-Visuals/Art-Direction|Art Direction]] · [[04-Visuals/Asset-Registry|Asset Registry]] · [[04-Visuals/UI-UX|UI/UX]] · [[04-Visuals/Audio|Audio]]

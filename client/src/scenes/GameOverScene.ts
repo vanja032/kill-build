@@ -1,5 +1,5 @@
 /**
- * GameOverScene — result panel is HTML above a tinted outcome grid (green/red).
+ * GameOverScene — shared Solo / CO-OP result panel above a tinted outcome grid.
  */
 import Phaser from 'phaser';
 import { submitRun } from '../api/client';
@@ -36,6 +36,7 @@ export class GameOverScene extends Phaser.Scene {
     this.scene.stop('Menu');
     this.scene.stop('Game');
     this.scene.stop('Upgrade');
+    this.scene.stop('Multiplayer');
     this.cameras.main.setBackgroundColor(NEON.bg);
 
     this.nickname = this.resolveNickname();
@@ -52,6 +53,11 @@ export class GameOverScene extends Phaser.Scene {
       this.backdrop = undefined;
     });
 
+    const coop = this.result?.mode === 'coop';
+    if (coop) {
+      // Server already persisted the match — no Solo /api/runs write.
+      return;
+    }
     if (this.nickname.length >= 1) {
       void this.autoSave(this.nickname);
     } else {
@@ -75,6 +81,7 @@ export class GameOverScene extends Phaser.Scene {
 
   private buildUi(): void {
     const saved = this.result?.saved === true;
+    const coop = this.result?.mode === 'coop';
     const title = saved ? 'DEADLINE SAVED' : 'BUILD FAILED';
     const kills = this.result?.kills ?? 0;
     const score = Math.floor(this.result?.score ?? 0);
@@ -89,6 +96,23 @@ export class GameOverScene extends Phaser.Scene {
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
+    let rosterHtml = '';
+    const roster = this.result?.roster;
+    if (coop && roster && roster.length > 0) {
+      const rows = [...roster]
+        .sort((a, b) => b.score - a.score)
+        .map((p) => {
+          const nick = p.nickname
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+          const you = p.you ? ' ★' : '';
+          return `<li><span class="nick">${nick}${you}</span><span class="score">${p.score}</span></li>`;
+        })
+        .join('');
+      rosterHtml = `<ol class="kb-over-roster">${rows}</ol>`;
+    }
+
     const root = document.createElement('div');
     root.className = `kb-over ${saved ? 'kb-over--win' : 'kb-over--fail'}`;
     root.innerHTML = `
@@ -96,6 +120,7 @@ export class GameOverScene extends Phaser.Scene {
       <h2 style="color:${accent};text-shadow:0 0 12px ${accent}">${title}</h2>
       <p class="kb-over-player">Player ${safeName}</p>
       <p class="stats"></p>
+      ${rosterHtml}
       <p class="status" data-status hidden></p>
       <div class="actions">
         <button type="button" class="kb-btn kb-btn-lime" data-again>PLAY AGAIN</button>
@@ -118,7 +143,14 @@ export class GameOverScene extends Phaser.Scene {
       ensureLandscape(this.game);
       this.panel?.remove();
       this.scene.stop('GameOver');
-      this.scene.start('Game');
+      if (coop) {
+        const nick = this.nickname || 'Pilot';
+        this.registry.set('nickname', nick);
+        this.registry.set('mpLaunch', { nickname: nick, sandbox: false });
+        this.scene.start('Multiplayer');
+      } else {
+        this.scene.start('Game');
+      }
     });
     root.querySelector('[data-menu]')?.addEventListener('click', () => {
       ensureLandscape(this.game);
@@ -158,7 +190,6 @@ export class GameOverScene extends Phaser.Scene {
         saved: this.result.saved === true,
       });
       this.submitted = true;
-      // Silent success — no "SAVED AS" line.
     } catch (err) {
       this.submitting = false;
       const message = err instanceof Error ? err.message : 'Save failed';

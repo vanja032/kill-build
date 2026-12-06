@@ -61,13 +61,19 @@ export function getHighScore(): { nickname: string; score: number } | null {
   return row ?? null;
 }
 
-export function getTop10(): Array<{ nickname: string; score: number; saved: boolean }> {
+export function getTop10(): Array<{
+  id: number;
+  nickname: string;
+  score: number;
+  saved: boolean;
+}> {
   const rows = db
     .prepare(
-      `SELECT nickname, score, saved FROM runs ORDER BY score DESC, id ASC LIMIT 10`,
+      `SELECT id, nickname, score, saved FROM runs ORDER BY score DESC, id ASC LIMIT 10`,
     )
-    .all() as Array<{ nickname: string; score: number; saved: number }>;
+    .all() as Array<{ id: number; nickname: string; score: number; saved: number }>;
   return rows.map((r) => ({
+    id: Number(r.id),
     nickname: r.nickname,
     score: r.score,
     saved: r.saved === 1,

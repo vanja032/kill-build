@@ -1,5 +1,5 @@
 /**
- * NicknameInput — compact neon DOM menu form (nickname + Start).
+ * NicknameInput — compact neon DOM menu form (nickname + Solo / Multiplayer).
  * On mobile, stays above the soft keyboard without shrinking the game host.
  */
 import { getGameHost } from './domHost';
@@ -14,14 +14,22 @@ const STORAGE_KEY = 'kill-build-nickname';
 
 export interface NicknameInputOptions {
   initial?: string;
+  /** Multiplayer / booth CO-OP. */
   onStart?: (nickname: string) => void;
+  /** Singleplayer. */
+  onSolo?: (nickname: string) => void;
+  /** Dev performance sandbox (only when ?sandbox=1). */
+  onSandbox?: (nickname: string) => void;
+  /** QR deep-link `?play=coop` — hint + auto-join when nick already stored. */
+  boothCoop?: boolean;
 }
 
 export class NicknameInput {
   private readonly root: HTMLDivElement;
   private readonly input: HTMLInputElement;
   private readonly hint: HTMLDivElement;
-  private readonly startBtn: HTMLButtonElement;
+  private readonly soloBtn: HTMLButtonElement;
+  private readonly multiBtn: HTMLButtonElement;
   private readonly onViewportChange: () => void;
   private editing = false;
 
@@ -31,8 +39,10 @@ export class NicknameInput {
       options.initial?.trim() ||
       (typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) ?? '' : '');
 
-    // Use forced-landscape height (not raw portrait innerHeight).
     const short = landscapeSize().height < 480;
+    const showSandbox =
+      typeof location !== 'undefined' &&
+      new URLSearchParams(location.search).get('sandbox') === '1';
 
     this.root = document.createElement('div');
     this.root.className = 'kb-nick';
@@ -56,29 +66,46 @@ export class NicknameInput {
     this.input.enterKeyHint = 'go';
     this.input.placeholder = 'YOUR NAME';
     this.input.value = initial.slice(0, MAX_LEN);
-    // Stop iOS zoom on focus (needs >= 16px) and keep taps from fighting Phaser.
     this.input.style.fontSize = '18px';
 
     this.hint = document.createElement('div');
     this.hint.className = 'kb-nick-hint';
 
-    this.startBtn = document.createElement('button');
-    this.startBtn.type = 'button';
-    this.startBtn.className = 'kb-btn kb-btn-lime kb-nick-start';
-    this.startBtn.textContent = 'START RUN';
+    this.soloBtn = document.createElement('button');
+    this.soloBtn.type = 'button';
+    this.soloBtn.className = 'kb-btn kb-btn-lime kb-nick-start';
+    this.soloBtn.textContent = 'SOLO';
 
-    this.root.append(label, this.input, this.hint, this.startBtn);
+    this.multiBtn = document.createElement('button');
+    this.multiBtn.type = 'button';
+    this.multiBtn.className = 'kb-btn kb-nick-start';
+    this.multiBtn.textContent = 'MULTIPLAYER';
+
+    const row = document.createElement('div');
+    row.className = 'kb-nick-actions';
+    row.append(this.soloBtn, this.multiBtn);
+
+    this.root.append(label, this.input, this.hint, row);
+
+    let sandboxBtn: HTMLButtonElement | null = null;
+    if (showSandbox && options.onSandbox) {
+      sandboxBtn = document.createElement('button');
+      sandboxBtn.type = 'button';
+      sandboxBtn.className = 'kb-btn kb-nick-sandbox';
+      sandboxBtn.textContent = 'MP SANDBOX';
+      this.root.appendChild(sandboxBtn);
+    }
+
     host.appendChild(this.root);
 
-    // Ignore the gesture that just opened this menu (e.g. in-game MENU).
     let startArmed = false;
-    this.startBtn.disabled = true;
-    window.setTimeout(() => {
-      startArmed = true;
-      this.startBtn.disabled = false;
-    }, 350);
+    this.soloBtn.disabled = true;
+    this.multiBtn.disabled = true;
+    if (sandboxBtn) {
+      sandboxBtn.disabled = true;
+    }
 
-    const submit = () => {
+    const submit = (mode: 'coop' | 'solo' | 'sandbox') => {
       if (!startArmed) {
         return;
       }
@@ -89,23 +116,57 @@ export class NicknameInput {
         return;
       }
       this.setHint('');
+      if (mode === 'solo') {
+        options.onSolo?.(nick);
+        return;
+      }
+      if (mode === 'sandbox') {
+        options.onSandbox?.(nick);
+        return;
+      }
       options.onStart?.(nick);
     };
 
-    this.startBtn.addEventListener('click', (e) => {
+    window.setTimeout(() => {
+      startArmed = true;
+      this.soloBtn.disabled = false;
+      this.multiBtn.disabled = false;
+      if (sandboxBtn) {
+        sandboxBtn.disabled = false;
+      }
+      if (options.boothCoop) {
+        this.setHint('Booth QR · joining CO-OP…');
+        this.multiBtn.focus();
+        const nick = this.input.value.trim();
+        if (nick.length >= 1) {
+          submit('coop');
+        }
+      }
+    }, 350);
+
+    this.soloBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      submit();
+      submit('solo');
+    });
+    this.multiBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      submit('coop');
+    });
+    sandboxBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      submit('sandbox');
     });
     this.input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        submit();
+        submit(options.boothCoop ? 'coop' : 'solo');
       }
     });
     this.input.addEventListener('focus', () => this.setEditing(true));
     this.input.addEventListener('blur', () => {
-      // Delay so Start tap still registers before we drop the keyboard layout.
       window.setTimeout(() => {
         if (document.activeElement === this.input) {
           return;
@@ -122,7 +183,6 @@ export class NicknameInput {
     window.visualViewport?.addEventListener('resize', this.onViewportChange);
     window.visualViewport?.addEventListener('scroll', this.onViewportChange);
 
-    // Autofocus only on desktop — mobile keyboard would cover the field immediately.
     const coarse = window.matchMedia('(pointer: coarse)').matches;
     if (!coarse) {
       window.setTimeout(() => this.input.focus({ preventScroll: true }), 0);
@@ -136,14 +196,12 @@ export class NicknameInput {
     if (on) {
       freezeLandscapeLayout();
       this.syncKeyboardLift();
-      // Avoid scrollIntoView — it can shift the rotated host and open a right gap.
     } else {
       this.root.style.removeProperty('--kb-lift');
       unfreezeLandscapeLayout();
     }
   }
 
-  /** Small vertical nudge only; host size stays frozen so the right edge cannot slide. */
   private syncKeyboardLift(): void {
     const vv = window.visualViewport;
     if (!vv) {
@@ -173,7 +231,8 @@ export class NicknameInput {
 
   setEnabled(enabled: boolean): void {
     this.input.disabled = !enabled;
-    this.startBtn.disabled = !enabled;
+    this.soloBtn.disabled = !enabled;
+    this.multiBtn.disabled = !enabled;
   }
 
   destroy(): void {

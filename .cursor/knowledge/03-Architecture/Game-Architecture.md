@@ -26,6 +26,7 @@ client/
     ├── game/            # Phaser.Game config
     ├── api/             # relative `/api` fetch helpers (D-007)
     ├── scenes/          # Menu, Game, Upgrade, GameOver
+    ├── multiplayer/     # CO-OP / sandbox scene, WS client, interp, metrics (D-023)
     ├── entities/        # Player, Bullet, Bug, TechDebt, JunieDrone
     ├── systems/         # input, spawning, combat, deadline
     ├── upgrades/        # catalog, apply, idea, clion, junie
